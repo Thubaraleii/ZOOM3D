@@ -56,13 +56,16 @@ COR_FALHA_HORST = "#13BBE6"
 COR_FALHA_GRABEN = "#8FD3F0"
 COR_BAIXO = "#9FB3C8"
 N_GRADE = 200          # vertices por eixo maior do relevo
-OFFSET_DEC = {"Depósito quaternário": 2.5, "Soleira": 3.5, "Dique": 4.5}  # decalques em camadas (corpos por cima)
+OFFSET_DEC = {"Depósito quaternário": 2.5, **{r: 3.5 if v.itx.GRUPO_ROTULO[r] == "Soleira" else 4.5 for r in v.itx.ROTULOS}}  # decalques em camadas (corpos por cima)
 RES_RASTER_M = 12.0    # resolucao do raster geologico (m)
 BASE_DIQUE_Z = -350.0  # raiz do dique (m)
 ELEV_LINEAMENTO = 14.0
 ELEV_PONTO = 22.0
 COR_LINEAMENTO = {"Positivo": "#2E7D5B", "Negativo": "#E8A33D"}
-PRIORIDADE = ["Teresina", "Serra Alta", "Irati", "Palermo", "Rio Bonito", "Depósito quaternário", "Soleira", "Dique"]
+PRIORIDADE = ["Teresina", "Serra Alta", "Irati", "Palermo", "Rio Bonito", "Depósito quaternário"] + v.itx.ROTULOS
+IDX_SOLEIRA = [PRIORIDADE.index(r) + 1 for r in v.itx.ROTULOS if v.itx.GRUPO_ROTULO[r] == "Soleira"]
+IDX_DIQUE = [PRIORIDADE.index(r) + 1 for r in v.itx.ROTULOS if v.itx.GRUPO_ROTULO[r] == "Dique"]
+CLASSES_CAP = [dict(idx=PRIORIDADE.index(r) + 1, dique=v.itx.GRUPO_ROTULO[r] == "Dique") for r in v.itx.ROTULOS]
 COR_FORMACAO = dict(zip(v.ORDEM_FORMACOES, v.CORES_FORMACOES))
 
 
@@ -230,8 +233,8 @@ def montar_zoom(chave, cfg, xyz, elevacao, lito, sat, sat_bbox, lineas, pontos, 
     contatos_orig = [c.copy() for c in contatos]  # sem o "erase": usados no chao do bloco e nas faces de corte
     # "erase": dentro da soleira as camadas acima da base do corpo somem (a soleira ocupa terreno -> base);
     # dentro do dique as camadas somem por completo (o dique atravessa todo o pacote).
-    m_sill = (form == PRIORIDADE.index("Soleira") + 1).reshape(gz.shape)
-    m_dique = (form == PRIORIDADE.index("Dique") + 1).reshape(gz.shape)
+    m_sill = np.isin(form, IDX_SOLEIRA).reshape(gz.shape)
+    m_dique = np.isin(form, IDX_DIQUE).reshape(gz.shape)
     base_sill_g = np.minimum(contatos[1], gz - v.ESPESSURA_MINIMA_SILL)
     contatos = [np.where(m_dique, gz, np.where(m_sill, np.minimum(c, base_sill_g), c)) for c in contatos]
     for k, nome in enumerate(v.NOMES_CAMADAS):
@@ -246,16 +249,16 @@ def montar_zoom(chave, cfg, xyz, elevacao, lito, sat, sat_bbox, lineas, pontos, 
     fig.add_trace(go.Mesh3d(x=np.round(gx.ravel(), 1), y=np.round(gy.ravel(), 1), z=np.round(contatos_orig[-1].ravel(), 1),
                             i=ti, j=tj, k=tk, color=v.CORES_CAMADAS[-1], flatshading=False, showlegend=False, hoverinfo="skip",
                             lighting=dict(ambient=0.95, diffuse=0.1, specular=0.0)))
-    for k_cap, (n_cap, c_cap) in enumerate(zip(list(v.NOMES_CAMADAS) + ["Soleira", "Dique"], list(v.CORES_CAMADAS) + [v.COR_SILL, v.COR_DIQUE])):
+    for k_cap, (n_cap, c_cap) in enumerate(zip(list(v.NOMES_CAMADAS) + v.itx.ROTULOS, list(v.CORES_CAMADAS) + v.itx.CORES)):
         fig.add_trace(go.Mesh3d(x=[0, 0, 0], y=[0, 0, 0], z=[0, 0, 0], i=[0], j=[1], k=[2], color=c_cap, flatshading=False,
                                 showlegend=False, hoverinfo="name", name=n_cap, visible=False, meta=f"cap_{k_cap}",
                                 lighting=dict(ambient=0.95, diffuse=0.1, specular=0.0)))
 
     # --- soleira e dique (solidos) ---
     janela = box(*bbox)
-    for nome, cor, kw in (("Soleira", v.COR_SILL, dict(base_fn=lambda x, y: v.elevacao_serra_alta(x, y, elevacao),
-                                                      espessura_minima=v.ESPESSURA_MINIMA_SILL)),
-                          ("Dique", v.COR_DIQUE, dict(base_absoluta=BASE_DIQUE_Z))):
+    kw_sol = dict(base_fn=lambda x, y: v.elevacao_serra_alta(x, y, elevacao), espessura_minima=v.ESPESSURA_MINIMA_SILL)
+    for nome, cor, kw in [(r, c, kw_sol if v.itx.GRUPO_ROTULO[r] == "Soleira" else dict(base_absoluta=BASE_DIQUE_Z))
+                          for r, c in zip(v.itx.ROTULOS, v.itx.CORES)]:
         mostrou = False
         for g in lito.loc[lito["formacao"] == nome, "geometry"]:
             inter = g.intersection(janela)
@@ -291,7 +294,7 @@ def montar_zoom(chave, cfg, xyz, elevacao, lito, sat, sat_bbox, lineas, pontos, 
         x0=x0, y0=y0, x1=x1, y1=y1, nx=int(nx), ny=int(ny), terr=np.round(gz.ravel(), 1).tolist(),
         con=[np.round(c.ravel(), 1).tolist() for c in contatos_orig],
         rw=int(r_fine.shape[1]), rh=int(r_fine.shape[0]), raster=_b64.b64encode(r_fine.astype(np.uint8).tobytes()).decode(),
-        idx_sill=PRIORIDADE.index("Soleira") + 1, idx_dique=PRIORIDADE.index("Dique") + 1,
+        classes=CLASSES_CAP,
         esp_sill=v.ESPESSURA_MINIMA_SILL, base_dique=BASE_DIQUE_Z,
     )
     cores = dict(hip=_b64.b64encode(cor_hip.astype(np.uint8).tobytes()).decode(), sat=_b64.b64encode(cor_sat.astype(np.uint8).tobytes()).decode())
@@ -460,8 +463,8 @@ def montar_horst(chave, cfg, xyz, elevacao, lito, sat, sat_bbox, lineas, pontos,
     tilt = v.Z_REF_TILT + v.TREND_A * (gx - v.TREND_X0) + v.TREND_B * (gy - v.TREND_Y0)
     contatos = [gz if m == 0 else np.minimum(tilt - v.PROFUNDIDADE_CAMADAS[m], gz) for m in range(len(v.PROFUNDIDADE_CAMADAS))]
     contatos_orig = [c.copy() for c in contatos]
-    m_sill = (form == PRIORIDADE.index("Soleira") + 1).reshape(gz.shape)
-    m_dique = (form == PRIORIDADE.index("Dique") + 1).reshape(gz.shape)
+    m_sill = np.isin(form, IDX_SOLEIRA).reshape(gz.shape)
+    m_dique = np.isin(form, IDX_DIQUE).reshape(gz.shape)
     base_sill_g = np.minimum(contatos[1], gz - v.ESPESSURA_MINIMA_SILL)
     contatos = [np.where(m_dique, gz, np.where(m_sill, np.minimum(c, base_sill_g), c)) for c in contatos]
     fcon = [grade_fn(gx, gy, c) for c in contatos]
@@ -480,8 +483,8 @@ def montar_horst(chave, cfg, xyz, elevacao, lito, sat, sat_bbox, lineas, pontos,
     add(go.Mesh3d(x=np.round(PXY[:, 0], 1), y=np.round(PXY[:, 1], 1), z=np.round(zfloor, 1), i=TRI[:, 0], j=TRI[:, 1], k=TRI[:, 2],
                   color=COR_BASE, flatshading=False, showlegend=False, hoverinfo="skip",
                   lighting=dict(ambient=0.95, diffuse=0.1, specular=0.0)), ZN)
-    nomes_cap = list(v.NOMES_CAMADAS) + ["Soleira", "Dique", "Base (não modelada)"]
-    cores_cap = list(v.CORES_CAMADAS) + [v.COR_SILL, v.COR_DIQUE, COR_BASE]
+    nomes_cap = list(v.NOMES_CAMADAS) + v.itx.ROTULOS + ["Base (não modelada)"]
+    cores_cap = list(v.CORES_CAMADAS) + v.itx.CORES + [COR_BASE]
     for k_cap, (n_cap, c_cap) in enumerate(zip(nomes_cap, cores_cap)):
         add(go.Mesh3d(x=[0, 0, 0], y=[0, 0, 0], z=[0, 0, 0], i=[0], j=[1], k=[2], color=c_cap, flatshading=False,
                       showlegend=False, hoverinfo="name", name=n_cap, visible=False, meta=f"cap_{k_cap}",
@@ -541,8 +544,9 @@ def montar_horst(chave, cfg, xyz, elevacao, lito, sat, sat_bbox, lineas, pontos,
                       meta="plano_falha", lighting=dict(ambient=1.0, diffuse=0.0)), np.zeros(len(rx), np.uint8))
 
     # ---------------- soleira e dique: pedacos por zona (rigidos) ----------------
-    for nome, cor, kw in (("Soleira", v.COR_SILL, dict(base_fn=lambda x, y: v.elevacao_serra_alta(x, y, zb), espessura_minima=v.ESPESSURA_MINIMA_SILL)),
-                          ("Dique", v.COR_DIQUE, dict(base_fn=lambda x, y: fcon_orig[5](x, y) - EXTRA_BASE + 2.0, espessura_minima=50.0))):
+    kw_sol = dict(base_fn=lambda x, y: v.elevacao_serra_alta(x, y, zb), espessura_minima=v.ESPESSURA_MINIMA_SILL)
+    kw_diq = dict(base_fn=lambda x, y: fcon_orig[5](x, y) - EXTRA_BASE + 2.0, espessura_minima=50.0)
+    for nome, cor, kw in [(r, c, kw_sol if v.itx.GRUPO_ROTULO[r] == "Soleira" else kw_diq) for r, c in zip(v.itx.ROTULOS, v.itx.CORES)]:
         mostrou = False
         for g in lito.loc[lito["formacao"] == nome, "geometry"]:
             for k, zp in zonas_poly.items():
@@ -620,7 +624,7 @@ def montar_horst(chave, cfg, xyz, elevacao, lito, sat, sat_bbox, lineas, pontos,
         x0=x0, y0=y0, x1=x1, y1=y1, nx=int(nx), ny=int(ny), terr=np.round(gz.ravel(), 1).tolist(),
         con=[np.round(c.ravel(), 1).tolist() for c in contatos_orig],
         rw=int(r_fine.shape[1]), rh=int(r_fine.shape[0]), raster=_b64.b64encode(r_fine.astype(np.uint8).tobytes()).decode(),
-        idx_sill=PRIORIDADE.index("Soleira") + 1, idx_dique=PRIORIDADE.index("Dique") + 1,
+        classes=CLASSES_CAP,
         esp_sill=v.ESPESSURA_MINIMA_SILL, base_dique=BASE_DIQUE_Z,
     )
     cores = dict(hip=_b64.b64encode(cor_hip.astype(np.uint8).tobytes()).decode(), sat=_b64.b64encode(cor_sat.astype(np.uint8).tobytes()).decode())
@@ -717,7 +721,8 @@ function montarCapsH(c, eixo, pos) {
   }); });
   ts.sort(function(p, q) { return p - q; });
   var n = ts.length, tops = [], bots = [], X = [], Y = [];
-  for (u = 0; u < 8; u++) { tops.push([]); bots.push([]); }
+  var NC = d.classes.length, NU = 6 + NC;
+  for (u = 0; u < NU; u++) { tops.push([]); bots.push([]); }
   for (i = 0; i < n; i++) {
     var t = Math.min(Math.max(ts[i], 0), 1);
     var x = eixo === 'x' ? pos : d.x0 + t * (d.x1 - d.x0), y = eixo === 'x' ? d.y0 + t * (d.y1 - d.y0) : pos;
@@ -725,18 +730,19 @@ function montarCapsH(c, eixo, pos) {
     var dz = T * dzUnit(h, zonaEm(h, x, y), x, y);
     var z0 = bil(d, d.terr, x, y), cs = d.con.map(function(a) { return bil(d, a, x, y); }), f = formAt(d, x, y);
     var base = Math.min(cs[1], z0 - d.esp_sill), chao = cs[5] - h.extra;
+    var ic = -1; for (k = 0; k < NC; k++) if (d.classes[k].idx === f) ic = k;
+    var ehDique = ic >= 0 && d.classes[ic].dique, ehSill = ic >= 0 && !ehDique;
     for (k = 0; k < 5; k++) {
       var tp = cs[k], bt = cs[k + 1];
-      if (f === d.idx_dique) { tp = NaN; bt = NaN; }
-      else if (f === d.idx_sill) { tp = Math.min(tp, base); bt = Math.min(bt, base); }
+      if (ehDique) { tp = NaN; bt = NaN; }
+      else if (ehSill) { tp = Math.min(tp, base); bt = Math.min(bt, base); }
       tops[k].push(tp + dz); bots[k].push(bt + dz);
     }
-    tops[5].push(f === d.idx_sill ? z0 + dz : NaN); bots[5].push(f === d.idx_sill ? base + dz : NaN);
-    tops[6].push(f === d.idx_dique ? z0 + dz : NaN); bots[6].push(f === d.idx_dique ? Math.max(d.base_dique, chao) + dz : NaN);
-    tops[7].push(cs[5] + dz); bots[7].push(chao + dz);
+    for (k = 0; k < NC; k++) { tops[5 + k].push(ic === k ? z0 + dz : NaN); bots[5 + k].push(ic === k ? (ehDique ? Math.max(d.base_dique, chao) : base) + dz : NaN); }
+    tops[NU - 1].push(cs[5] + dz); bots[NU - 1].push(chao + dz);
   }
   var out = [];
-  for (u = 0; u < 8; u++) {
+  for (u = 0; u < NU; u++) {
     var ok = [], ii = [], jj = [], kk = [], z = [];
     for (i = 0; i < n; i++) ok.push(isFinite(tops[u][i]) && isFinite(bots[u][i]) && tops[u][i] - bots[u][i] > 0.3);
     for (i = 0; i < n; i++) z.push(ok[i] ? tops[u][i] : 0);
@@ -756,7 +762,8 @@ def main():
     elevacao = v.montar_elevador(xyz)
     sat_bbox = (xyz[:, 0].min(), xyz[:, 1].min(), xyz[:, 0].max(), xyz[:, 1].max())
     sat = v.obter_satelite_utm(*sat_bbox)
-    lito = gpd.read_file(v.LITOLOGIA_ATUALIZADA).to_crs(31982)
+    lito = v.itx.rotular(gpd.read_file(v.LITOLOGIA_ATUALIZADA).to_crs(31982))
+    lito["formacao"] = lito["unidade"]
     lineas = gpd.read_file(LINEAMENTOS_GPKG).to_crs(31982)
     pontos = gpd.read_file(PONTOS_GPKG).to_crs(31982)
     pocos = gpd.read_file(POCOS_GPKG).to_crs(31982)
@@ -843,23 +850,25 @@ function formAt(d, x, y) {{
 // face do corte: empilhamento (com a soleira/dique "apagando" o sedimentar) ao longo do plano de corte
 function montarCaps(c, eixo, pos) {{
   var d = prep(c), ns = 420, tops = [], bots = [], X = [], Y = [], u, k, i;
-  for (u = 0; u < 7; u++) {{ tops.push([]); bots.push([]); }}
+  var NC = d.classes.length, NU = 5 + NC;
+  for (u = 0; u < NU; u++) {{ tops.push([]); bots.push([]); }}
   for (i = 0; i < ns; i++) {{
     var t = i / (ns - 1), x = eixo === 'x' ? pos : d.x0 + t * (d.x1 - d.x0), y = eixo === 'x' ? d.y0 + t * (d.y1 - d.y0) : pos;
     X.push(x); Y.push(y);
     var z0 = bil(d, d.terr, x, y), cs = d.con.map(function(a) {{ return bil(d, a, x, y); }}), f = formAt(d, x, y);
     var base = Math.min(cs[1], z0 - d.esp_sill);
+    var ic = -1; for (k = 0; k < NC; k++) if (d.classes[k].idx === f) ic = k;
+    var ehDique = ic >= 0 && d.classes[ic].dique, ehSill = ic >= 0 && !ehDique;
     for (k = 0; k < 5; k++) {{
       var tp = cs[k], bt = cs[k + 1];
-      if (f === d.idx_dique) {{ tp = NaN; bt = NaN; }}
-      else if (f === d.idx_sill) {{ tp = Math.min(tp, base); bt = Math.min(bt, base); }}
+      if (ehDique) {{ tp = NaN; bt = NaN; }}
+      else if (ehSill) {{ tp = Math.min(tp, base); bt = Math.min(bt, base); }}
       tops[k].push(tp); bots[k].push(bt);
     }}
-    tops[5].push(f === d.idx_sill ? z0 : NaN); bots[5].push(f === d.idx_sill ? base : NaN);
-    tops[6].push(f === d.idx_dique ? z0 : NaN); bots[6].push(f === d.idx_dique ? d.base_dique : NaN);
+    for (k = 0; k < NC; k++) {{ tops[5 + k].push(ic === k ? z0 : NaN); bots[5 + k].push(ic === k ? (ehDique ? d.base_dique : base) : NaN); }}
   }}
   var out = [];
-  for (u = 0; u < 7; u++) {{
+  for (u = 0; u < NU; u++) {{
     var ok = [], ii = [], jj = [], kk = [], z = [];
     for (i = 0; i < ns; i++) ok.push(isFinite(tops[u][i]) && isFinite(bots[u][i]) && tops[u][i] - bots[u][i] > 0.3);
     for (i = 0; i < ns; i++) z.push(ok[i] ? tops[u][i] : 0);
