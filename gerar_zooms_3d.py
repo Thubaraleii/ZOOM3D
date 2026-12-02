@@ -729,7 +729,7 @@ function montarCapsH(c, eixo, pos) {
     X.push(x); Y.push(y);
     var dz = T * dzUnit(h, zonaEm(h, x, y), x, y);
     var z0 = bil(d, d.terr, x, y), cs = d.con.map(function(a) { return bil(d, a, x, y); }), f = formAt(d, x, y);
-    var base = Math.min(cs[1], z0 - d.esp_sill), chao = cs[5] - h.extra;
+    var base = Math.min(cs[2], z0 - d.esp_sill), chao = cs[5] - h.extra;
     var ic = -1; for (k = 0; k < NC; k++) if (d.classes[k].idx === f) ic = k;
     var ehDique = ic >= 0 && d.classes[ic].dique, ehSill = ic >= 0 && !ehDique;
     for (k = 0; k < 5; k++) {
@@ -738,7 +738,7 @@ function montarCapsH(c, eixo, pos) {
       else if (ehSill) { tp = Math.min(tp, base); bt = Math.min(bt, base); }
       tops[k].push(tp + dz); bots[k].push(bt + dz);
     }
-    for (k = 0; k < NC; k++) { tops[5 + k].push(ic === k ? z0 + dz : NaN); bots[5 + k].push(ic === k ? (ehDique ? Math.max(d.base_dique, chao) : base) + dz : NaN); }
+    for (k = 0; k < NC; k++) { tops[5 + k].push(ic === k ? z0 + dz : NaN); bots[5 + k].push(ic === k ? (ehDique ? cs[5] : base) + dz : NaN); }
     tops[NU - 1].push(cs[5] + dz); bots[NU - 1].push(chao + dz);
   }
   var out = [];
@@ -856,7 +856,7 @@ function montarCaps(c, eixo, pos) {{
     var t = i / (ns - 1), x = eixo === 'x' ? pos : d.x0 + t * (d.x1 - d.x0), y = eixo === 'x' ? d.y0 + t * (d.y1 - d.y0) : pos;
     X.push(x); Y.push(y);
     var z0 = bil(d, d.terr, x, y), cs = d.con.map(function(a) {{ return bil(d, a, x, y); }}), f = formAt(d, x, y);
-    var base = Math.min(cs[1], z0 - d.esp_sill);
+    var base = Math.min(cs[2], z0 - d.esp_sill);
     var ic = -1; for (k = 0; k < NC; k++) if (d.classes[k].idx === f) ic = k;
     var ehDique = ic >= 0 && d.classes[ic].dique, ehSill = ic >= 0 && !ehDique;
     for (k = 0; k < 5; k++) {{
@@ -865,7 +865,7 @@ function montarCaps(c, eixo, pos) {{
       else if (ehSill) {{ tp = Math.min(tp, base); bt = Math.min(bt, base); }}
       tops[k].push(tp); bots[k].push(bt);
     }}
-    for (k = 0; k < NC; k++) {{ tops[5 + k].push(ic === k ? z0 : NaN); bots[5 + k].push(ic === k ? (ehDique ? d.base_dique : base) : NaN); }}
+    for (k = 0; k < NC; k++) {{ tops[5 + k].push(ic === k ? z0 : NaN); bots[5 + k].push(ic === k ? (ehDique ? cs[5] : base) : NaN); }}
   }}
   var out = [];
   for (u = 0; u < NU; u++) {{
