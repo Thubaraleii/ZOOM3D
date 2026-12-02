@@ -235,7 +235,7 @@ def montar_zoom(chave, cfg, xyz, elevacao, lito, sat, sat_bbox, lineas, pontos, 
     # dentro do dique as camadas somem por completo (o dique atravessa todo o pacote).
     m_sill = np.isin(form, IDX_SOLEIRA).reshape(gz.shape)
     m_dique = np.isin(form, IDX_DIQUE).reshape(gz.shape)
-    base_sill_g = np.minimum(contatos[1], gz - v.ESPESSURA_MINIMA_SILL)
+    base_sill_g = np.minimum(contatos[2], gz - v.ESPESSURA_MINIMA_SILL)   # base = topo da Irati
     contatos = [np.where(m_dique, gz, np.where(m_sill, np.minimum(c, base_sill_g), c)) for c in contatos]
     for k, nome in enumerate(v.NOMES_CAMADAS):
         ri = np.unique(np.append(np.arange(0, ny, 3), ny - 1)); ci = np.unique(np.append(np.arange(0, nx, 3), nx - 1))
@@ -465,7 +465,7 @@ def montar_horst(chave, cfg, xyz, elevacao, lito, sat, sat_bbox, lineas, pontos,
     contatos_orig = [c.copy() for c in contatos]
     m_sill = np.isin(form, IDX_SOLEIRA).reshape(gz.shape)
     m_dique = np.isin(form, IDX_DIQUE).reshape(gz.shape)
-    base_sill_g = np.minimum(contatos[1], gz - v.ESPESSURA_MINIMA_SILL)
+    base_sill_g = np.minimum(contatos[2], gz - v.ESPESSURA_MINIMA_SILL)   # base = topo da Irati
     contatos = [np.where(m_dique, gz, np.where(m_sill, np.minimum(c, base_sill_g), c)) for c in contatos]
     fcon = [grade_fn(gx, gy, c) for c in contatos]
     fcon_orig = [grade_fn(gx, gy, c) for c in contatos_orig]
