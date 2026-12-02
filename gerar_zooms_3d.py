@@ -256,8 +256,8 @@ def montar_zoom(chave, cfg, xyz, elevacao, lito, sat, sat_bbox, lineas, pontos, 
 
     # --- soleira e dique (solidos) ---
     janela = box(*bbox)
-    kw_sol = dict(base_fn=lambda x, y: v.elevacao_serra_alta(x, y, elevacao), espessura_minima=v.ESPESSURA_MINIMA_SILL)
-    for nome, cor, kw in [(r, c, kw_sol if v.itx.GRUPO_ROTULO[r] == "Soleira" else dict(base_absoluta=BASE_DIQUE_Z))
+    kw_sol = dict(base_fn=lambda x, y: v.elevacao_topo_irati(x, y, elevacao), espessura_minima=v.ESPESSURA_MINIMA_SILL)
+    for nome, cor, kw in [(r, c, kw_sol if v.itx.GRUPO_ROTULO[r] == "Soleira" else dict(base_fn=lambda x, y: v.elevacao_fundo_bloco(x, y, elevacao), espessura_minima=v.ESPESSURA_MINIMA_SILL))
                           for r, c in zip(v.itx.ROTULOS, v.itx.CORES)]:
         mostrou = False
         for g in lito.loc[lito["formacao"] == nome, "geometry"]:
@@ -544,8 +544,8 @@ def montar_horst(chave, cfg, xyz, elevacao, lito, sat, sat_bbox, lineas, pontos,
                       meta="plano_falha", lighting=dict(ambient=1.0, diffuse=0.0)), np.zeros(len(rx), np.uint8))
 
     # ---------------- soleira e dique: pedacos por zona (rigidos) ----------------
-    kw_sol = dict(base_fn=lambda x, y: v.elevacao_serra_alta(x, y, zb), espessura_minima=v.ESPESSURA_MINIMA_SILL)
-    kw_diq = dict(base_fn=lambda x, y: fcon_orig[5](x, y) - EXTRA_BASE + 2.0, espessura_minima=50.0)
+    kw_sol = dict(base_fn=lambda x, y: v.elevacao_topo_irati(x, y, zb), espessura_minima=v.ESPESSURA_MINIMA_SILL)
+    kw_diq = dict(base_fn=lambda x, y: fcon_orig[5](x, y), espessura_minima=50.0)
     for nome, cor, kw in [(r, c, kw_sol if v.itx.GRUPO_ROTULO[r] == "Soleira" else kw_diq) for r, c in zip(v.itx.ROTULOS, v.itx.CORES)]:
         mostrou = False
         for g in lito.loc[lito["formacao"] == nome, "geometry"]:
