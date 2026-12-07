@@ -201,3 +201,6 @@ FRAG = [
     ["Depósitos de planície de maré arenosos", "Sandy tidal-flat deposits"], ["Gnaisses Granulíticos", "Granulitic Gneisses"],
     ["Granito ", "Granite "], ["rítmica", "rhythmic"], ["pelítica", "pelitic"],
 ]
+
+# atalho para o modelo evolutivo
+DICT.update({'Modelo Evolutivo ↗': 'Evolution Model ↗'})

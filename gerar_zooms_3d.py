@@ -825,6 +825,7 @@ def main():
  <div class="grupo" id="g-horst" style="display:none"><label>Horst</label><input type="range" id="hT" min="0" max="100" value="0" style="width:150px"><span id="hTv" style="min-width:44px;text-align:right">0 m</span><button id="hAnim">Subir / descer</button><button class="cam ativo" data-m="plano_falha">Planos de falha</button><button class="cam ativo" data-m="linhas_horst">Traços</button><button class="cam ativo" data-m="rotulos_horst">Rótulos</button></div>
  <div class="grupo"><a href="regional_furos_3d.html"><button type="button">Recorte regional (furos) ↗</button></a></div>
  <div class="grupo"><a href="https://tplumbingsystem.github.io/TPS_MOD3D/modelo_plumbing_system.html"><button type="button">Plumbing System 3D ↗</button></a></div>
+ <div class="grupo"><a href="https://thubaraleii.github.io/paleo_evolution/modelo_evolutivo.html"><button type="button">Modelo Evolutivo ↗</button></a></div>
  <div id="info"></div></div>
 {"".join(f'<div class="plot{" ativo" if i == 0 else ""}" id="plot-{c}"></div>' for i, c in enumerate(ZOOMS))}
 <script>{get_plotlyjs()}</script>
