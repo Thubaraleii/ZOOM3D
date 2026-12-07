@@ -976,7 +976,7 @@ function aplicarCorte(c) {{
     Plotly.restyle(gd, {{x: [m.x], y: [m.y], z: [m.z], i: [m.i], j: [m.j], k: [m.k], visible: true}}, [caps[u]]);
   }});
 }}
-var CORES = {{}};
+var CORES = {{}}, ARZ0 = {{}};
 function coresTerreno(c, tipo) {{
   var key = c + tipo;
   if (!CORES[key]) {{ var u = b64u8(INFOS[c].cores[tipo]), a = []; for (var i = 0; i < u.length; i += 3) a.push([u[i], u[i + 1], u[i + 2]]); CORES[key] = a; }}
@@ -994,8 +994,9 @@ function aplicar(c) {{
   Plotly.restyle(gd, {{visible: vis}});
   var it = fig.data.findIndex(function(t) {{ return t.meta === 'terreno'; }});
   if (!(ESTZ[c] && ESTZ[c].clipado)) Plotly.restyle(gd, {{vertexcolor: [coresTerreno(c, textura === 'tex_satelite' ? 'sat' : 'hip')]}}, [it]);
-  var s = fig.layout.scene, ar = s.aspectratio;
-  Plotly.relayout(gd, {{'scene.aspectratio': {{x: ar.x, y: ar.y, z: ar.z * EXAG / 3}}}});
+  var ar = fig.layout.scene.aspectratio;
+  if (!(c in ARZ0)) ARZ0[c] = ar.z;  // escala original: o relayout altera fig.layout
+  Plotly.relayout(gd, {{'scene.aspectratio': {{x: ar.x, y: ar.y, z: ARZ0[c] * EXAG / 3}}}});
   if (INFOS[c].hz) {{
     if (!ESTZ[c]) ESTZ[c] = guardarOrig(fig);
     if (ESTZ[c].fracAplicada !== HZ.frac) {{ var r = deslocarFigura(c); if (!CORTE.eixo && !ESTZ[c].clipado) Plotly.restyle(gd, {{z: r.zs}}, r.idx); }}
