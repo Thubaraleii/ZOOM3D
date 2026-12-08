@@ -826,6 +826,7 @@ def main():
  <div class="grupo"><a href="regional_furos_3d.html"><button type="button">Recorte regional (furos) ↗</button></a></div>
  <div class="grupo"><a href="https://tplumbingsystem.github.io/TPS_MOD3D/modelo_plumbing_system.html"><button type="button">Plumbing System 3D ↗</button></a></div>
  <div class="grupo"><a href="https://thubaraleii.github.io/paleo_evolution/modelo_evolutivo.html"><button type="button">Modelo Evolutivo ↗</button></a></div>
+ <div class="grupo"><a href="https://thubaraleii.github.io/geoword/reconstrucao_regional.html"><button type="button">Reconstrução Regional ↗</button></a></div>
  <div id="info"></div></div>
 {"".join(f'<div class="plot{" ativo" if i == 0 else ""}" id="plot-{c}"></div>' for i, c in enumerate(ZOOMS))}
 <script>{get_plotlyjs()}</script>

@@ -204,3 +204,4 @@ FRAG = [
 
 # atalho para o modelo evolutivo
 DICT.update({'Modelo Evolutivo ↗': 'Evolution Model ↗'})
+DICT.update({'Reconstrução Regional ↗': 'Regional Reconstruction ↗'})
