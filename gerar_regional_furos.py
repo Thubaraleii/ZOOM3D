@@ -319,7 +319,6 @@ def main():
  <div class="grupo"><label>Camadas</label><button class="cam ativo" data-m="paredes">Bloco (unidades)</button><button class="cam" data-m="unidades">Superfícies das unidades</button><button class="cam ativo" data-m="pocos">Poços</button><button class="cam ativo" data-m="area">Área / raio</button></div>
  <div class="grupo"><label>Estruturas</label><button class="cam ativo" data-m="falha">Falha CPRM</button><button class="cam ativo" data-m="fratura">Fratura CPRM</button><button class="cam" data-m="dique">Diques CPRM</button><button class="cam" data-m="lin">Lineam. locais</button></div>
  <div class="grupo"><label>Exagero vertical</label><select id="exag"><option>1</option><option>5</option><option selected>10</option><option>20</option><option>40</option></select></div>
- <div class="grupo"><a href="https://thubaraleii.github.io/geoword/reconstrucao_regional.html"><button type="button">Paleomapa ↗</button></a></div>
  <div id="aviso">{aviso}</div></div>
 <div id="corpo"><div id="plot"></div>
 <aside id="lateral"><h2>Poços no recorte</h2><table id="tab"><tr><th>Poço</th><th>km</th><th>TD (m)</th><th>Fundo (cota)</th></tr></table>
