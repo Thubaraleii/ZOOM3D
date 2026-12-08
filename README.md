@@ -7,7 +7,7 @@
 Cinco modelos 3D de detalhe (Plotly, HTML autônomo) do sistema intrusivo de Taió, cada um como **bloco sólido** com relevo,
 empilhamento sedimentar, soleiras e diques em volume, e ferramenta de corte.
 
-Inclui também a página **Recorte regional (furos)** — ver abaixo.
+O repositório inclui também a página **Recorte regional (furos)** (ver abaixo), acessada pelo [3D regional (panorama)](https://thubaraleii.github.io/PANORAMA/panorama_3d_taio.html).
 
 ## Recortes
 
@@ -27,7 +27,7 @@ Os retângulos (UTM 22S, SIRGAS 2000) estão no dicionário `ZOOMS` de `gerar_zo
 - **Corte** em X (Leste–Oeste) ou Y (Norte–Sul), com controle deslizante e **Inverter lado**. O corte recorta a malha por um plano e calcula a **face do corte** no navegador (empilhamento, soleira e dique); a caixa e a escala permanecem fixas.
 - **Camadas:** pontos de campo, geoquímica (Alto/Baixo-Ti), poços, e estruturas — falha CPRM, fratura CPRM, falha de campo (traço de rumo) e lineamentos positivo/negativo, cada um com seu botão.
 - **Exagero vertical** de 1× a 8× (padrão 3×).
-- **Outros modelos** (botões na barra): Recorte regional (furos), Plumbing System 3D e Modelo Evolutivo.
+- **Outros modelos** (botões na barra): Plumbing System 3D e Modelo Evolutivo.
 
 ## Aba E — Horst (modelo esquemático)
 
