@@ -23,6 +23,11 @@ try:
 except ImportError:  # pragma: no cover
     dados_info = None
 
+try:
+    import tps_export
+except ImportError:  # pragma: no cover
+    tps_export = None
+
 HUB_TPS = "https://tplumbingsystem.github.io/TPS_HUB/"
 HUB_ORIGINAL = "https://thubaraleii.github.io/TAIO-HUB/"
 INI, FIM = "<!--tps-i18n-->", "<!--/tps-i18n-->"
@@ -230,4 +235,6 @@ def injetar(caminho, hub=HUB_TPS, acc="#13BBE6", right=72, top=10, css="", ancho
     bloco = _bloco(hub, acc, right, top, css, anchor, dados_info(p.name) if dados_info else None)
     t = (t[:k] + bloco + t[k:]) if k >= 0 else t + bloco
     p.write_text(t, encoding="utf-8")
+    if tps_export is not None:
+        tps_export.injetar(p, acc)   # botao "Exportar" (so aparece em telas com uma cena grande)
     return p

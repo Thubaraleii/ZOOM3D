@@ -141,3 +141,9 @@ A **Caroline Müller**, pelos dados de laboratório do LABLAM/UFSC, produzidos c
 
 **Afonso Henrique de Jesus** — Mestrado em Geologia, Universidade Federal de Santa Catarina (UFSC).
 Projeto: *Architecture and Geochemical Evolution of the Taió Intrusive Plumbing System* (Taió, SC — Bacia do Paraná).
+
+## Duas páginas e cubos de detalhe
+
+- `zooms_3d_taio.html` (**Zoom 3D**) agora só tem os recortes de detalhe: Bela Vista, Pechincha e Domínio norte. A barra tem links para os **cubos geológicos sobre o relevo do drone** (Bela Vista e Setor Norte, pasta `cubos/`). A geometria em profundidade dos cubos não é medida.
+- `horst_3d_taio.html` reúne o **Domínio sul** e o **Horst** (escala maior, modelo esquemático), com link de ida e volta.
+- Os dois são gerados por `gerar_zooms_3d.py` (dicionário `PAGINAS`).

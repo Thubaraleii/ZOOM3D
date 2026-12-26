@@ -35,6 +35,7 @@ GEOLOGIA_REGIONAL_GPKG = BANCO / "dados_base" / "geologia_regional_sc.gpkg"
 ESTRUTURAL_GPKG = BANCO / "Unificação" / "GPKG_Novos" / "nuvem_pontos_direcoes.gpkg"
 LOGO_PATH = AQUI / "assets" / "logo_taio.png"
 OUT_HTML = AQUI / "zooms_3d_taio.html"
+OUT_REGIONAL = AQUI / "horst_3d_taio.html"
 
 # retangulos (xmin, ymin, xmax, ymax) em UTM 22S -- AJUSTAR conforme os recortes desejados
 ZOOMS = {
@@ -45,6 +46,15 @@ ZOOMS = {
     "E": dict(nome="Horst", bbox=(581840, 6995690, 605090, 7031150), horst=True),
 }
 HORST_SHP = BANCO / "dados_base" / "horst.shp"
+# duas paginas: o Zoom 3D so com recortes de detalhe; Dominio sul e Horst (escala regional) numa pagina propria, ligada ao 3D regional
+PAGINAS = {
+    "detalhe": dict(chaves=["A", "B", "C"], out=OUT_HTML, titulo="Zoom 3D", h1="<b>Zoom 3D</b> — Taió · detalhe",
+                    extra='<div class="grupo"><label>Cubo (drone)</label><a href="cubos/cubo_belavista.html"><button type="button" title="Cubo geológico interpretado sobre o relevo do drone — Bela Vista">Bela Vista ↗</button></a>'
+                          '<a href="cubos/cubo_norte.html"><button type="button" title="Cubo geológico interpretado sobre o relevo do drone — Setor Norte (pedreira)">Setor Norte ↗</button></a></div>'
+                          '<div class="grupo"><a href="horst_3d_taio.html"><button type="button">Horst e Domínio sul ↗</button></a></div>'),
+    "regional": dict(chaves=["D", "E"], out=OUT_REGIONAL, titulo="Horst e Domínio sul 3D", h1="<b>Horst e Domínio sul</b> — Taió",
+                     extra='<div class="grupo"><a href="zooms_3d_taio.html"><button type="button">Zoom 3D (detalhe) ↗</button></a></div>'),
+}
 N_GRADE_HORST = 320    # vertices por eixo maior (bloco de ~23 x 35 km)
 LARGURA_GRABEN = 3000.0   # largura (m) dos grabens subordinados de cada lado do horst (esquematico)
 T_MAX_HORST = 300.0       # rejeito maximo do slider (m) na quina sul (esquematico)
@@ -756,47 +766,15 @@ function montarCapsH(c, eixo, pos) {
 '''
 
 
-def main():
-    print("Carregando dados...")
-    xyz = np.load(v.TOPO_NPY)
-    elevacao = v.montar_elevador(xyz)
-    sat_bbox = (xyz[:, 0].min(), xyz[:, 1].min(), xyz[:, 0].max(), xyz[:, 1].max())
-    sat = v.obter_satelite_utm(*sat_bbox)
-    lito = v.itx.rotular(gpd.read_file(v.LITOLOGIA_ATUALIZADA).to_crs(31982))
-    lito["formacao"] = lito["unidade"]
-    lineas = gpd.read_file(LINEAMENTOS_GPKG).to_crs(31982)
-    pontos = gpd.read_file(PONTOS_GPKG).to_crs(31982)
-    pocos = gpd.read_file(POCOS_GPKG).to_crs(31982)
-    est_cprm = gpd.read_file(GEOLOGIA_REGIONAL_GPKG, layer="estrutura") if GEOLOGIA_REGIONAL_GPKG.exists() else None
-    est_campo = None
-    if ESTRUTURAL_GPKG.exists():
-        est_campo = gpd.read_file(ESTRUTURAL_GPKG).to_crs(31982)
-        est_campo = est_campo[est_campo["classificacao"].isin(["falha_ou_dique_ambiguo_relevo_negativo", "fratura_falha"])]
-    geoq = gpd.GeoDataFrame(columns=["geometry"], geometry="geometry", crs=31982)
-    if v.GEOQUIMICA_CSV.exists():
-        dg = pd.read_csv(v.GEOQUIMICA_CSV)
-        coord = {r.ponto_id: (r.geometry.x, r.geometry.y) for r in pontos.itertuples()}
-        for i_, r in dg.iterrows():
-            if pd.isna(r["utm_e"]) and pd.notna(r["ponto_id"]) and r["ponto_id"] in coord:
-                dg.loc[i_, "utm_e"], dg.loc[i_, "utm_n"] = coord[r["ponto_id"]]
-        dg = dg.dropna(subset=["utm_e", "utm_n"])
-        geoq = gpd.GeoDataFrame(dg, geometry=gpd.points_from_xy(dg["utm_e"], dg["utm_n"]), crs=31982)
-    horst_gdf = gpd.read_file(HORST_SHP).to_crs(31982)
-    figs, infos = {}, {}
-    for chave, cfg in ZOOMS.items():
-        print(f"  zoom {chave}: {cfg['nome']}")
-        if cfg.get("horst"):
-            figs[chave], infos[chave] = montar_horst(chave, cfg, xyz, elevacao, lito, sat, sat_bbox, lineas, pontos, pocos, est_cprm, est_campo, geoq, horst_gdf)
-        else:
-            figs[chave], infos[chave] = montar_zoom(chave, cfg, xyz, elevacao, lito, sat, sat_bbox, lineas, pontos, pocos, est_cprm, est_campo, geoq)
-        print(f"    {infos[chave]['area_km2']:.1f} km², {infos[chave]['n_pontos']} pontos de campo, {infos[chave]['n_pocos']} poços")
-
+def escrever_pagina(figs, infos, chaves, out, titulo, h1, extra_barra=""):
+    ZP = {c_: ZOOMS[c_] for c_ in chaves}
+    primeira = chaves[0]
     import base64
     logo = base64.b64encode(LOGO_PATH.read_bytes()).decode() if LOGO_PATH.exists() else ""
-    abas = "".join(f'<button class="aba{" ativo" if i == 0 else ""}" data-z="{c}">({c}) {ZOOMS[c]["nome"]}</button>' for i, c in enumerate(ZOOMS))
+    abas = "".join(f'<button class="aba{" ativo" if i == 0 else ""}" data-z="{c}">({c}) {ZP[c]["nome"]}</button>' for i, c in enumerate(ZP))
     html = f"""<!DOCTYPE html>
 <html lang="pt-br"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Zooms 3D — Taió Plumbing System</title>
+<title>{titulo} — Taió Plumbing System</title>
 <link rel="icon" type="image/png" href="assets/favicon.png?v=2"><link rel="shortcut icon" href="assets/favicon.ico?v=2">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2">
 <style>
@@ -814,7 +792,7 @@ def main():
  .plot {{ width:100%; display:none; }} .plot.ativo {{ display:block; }}
 </style></head><body>
 <img id="logo" src="data:image/png;base64,{logo}">
-<div id="barra"><h1><b>Zooms 3D</b> — Taió</h1>
+<div id="barra"><h1>{h1}</h1>
  <div class="grupo"><label>Recorte</label>{abas}</div>
  <div class="grupo"><label>Textura</label><button class="tex ativo" data-t="tex_geologia">Geologia</button><button class="tex" data-t="tex_satelite">Satélite</button><button class="tex" data-t="tex_hipsometria">Hipsometria</button></div>
  <div class="grupo"><label>Exagero vertical</label><select id="exag"><option value="1">1×</option><option value="2">2×</option><option value="3" selected>3×</option><option value="5">5×</option><option value="8">8×</option></select></div>
@@ -825,13 +803,14 @@ def main():
  <div class="grupo" id="g-horst" style="display:none"><label>Horst</label><input type="range" id="hT" min="0" max="100" value="0" style="width:150px"><span id="hTv" style="min-width:44px;text-align:right">0 m</span><button id="hAnim">Subir / descer</button><button class="cam ativo" data-m="plano_falha">Planos de falha</button><button class="cam ativo" data-m="linhas_horst">Traços</button><button class="cam ativo" data-m="rotulos_horst">Rótulos</button></div>
  <div class="grupo"><a href="https://tplumbingsystem.github.io/TPS_MOD3D/modelo_plumbing_system.html"><button type="button">Plumbing System 3D ↗</button></a></div>
  <div class="grupo"><a href="https://thubaraleii.github.io/paleo_evolution/modelo_evolutivo.html"><button type="button">Modelo Evolutivo ↗</button></a></div>
+ {extra_barra}
  <div id="info"></div></div>
-{"".join(f'<div class="plot{" ativo" if i == 0 else ""}" id="plot-{c}"></div>' for i, c in enumerate(ZOOMS))}
+{"".join(f'<div class="plot{" ativo" if i == 0 else ""}" id="plot-{c}"></div>' for i, c in enumerate(ZP))}
 <script>{get_plotlyjs()}</script>
 <script>
-var FIGS = {{{",".join(f'"{c}": {figs[c]}' for c in ZOOMS)}}};
-var INFOS = {json.dumps(infos, ensure_ascii=False)};
-var criados = {{}}, atual = 'A', textura = 'tex_geologia', EXAG = 3, camadasOn = {{campo: true, geoq: true, pocos: true, est_falha: true, est_fratura: true, est_campo: true, lin_pos: true, lin_neg: true, plano_falha: true, linhas_horst: true, rotulos_horst: true}};
+var FIGS = {{{",".join(f'"{c}": {figs[c]}' for c in ZP)}}};
+var INFOS = {json.dumps({c_: infos[c_] for c_ in ZP}, ensure_ascii=False)};
+var criados = {{}}, atual = '{primeira}', textura = 'tex_geologia', EXAG = 3, camadasOn = {{campo: true, geoq: true, pocos: true, est_falha: true, est_fratura: true, est_campo: true, lin_pos: true, lin_neg: true, plano_falha: true, linhas_horst: true, rotulos_horst: true}};
 function altura() {{ return window.innerHeight - document.getElementById('barra').offsetHeight; }}
 var CORTE = {{eixo: '', frac: 0.5, inv: false}}, CAPD = {{}};
 function b64u8(s) {{ var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }}
@@ -1029,13 +1008,52 @@ document.getElementById('exag').onchange = function() {{ EXAG = parseFloat(this.
 document.getElementById('hT').oninput = function() {{ HZ.frac = parseFloat(this.value) / 100; sincHorstUI(); agendarHorst(); }};
 document.getElementById('hAnim').onclick = animarHorst;
 window.addEventListener('resize', function() {{ var gd = document.getElementById('plot-' + atual); gd.style.height = altura() + 'px'; Plotly.Plots.resize(gd); }});
-mostrar('A');
+mostrar('{primeira}');
 </script></body></html>"""
-    OUT_HTML.write_text(html, encoding="utf-8")
+    out.write_text(html, encoding="utf-8")
     sys.path.insert(0, str(Path(__file__).parent)) if 'sys' in globals() else __import__('sys').path.insert(0, str(Path(__file__).parent))
     import tps_i18n  # botao de idioma (PT/EN) e volta ao hub
-    tps_i18n.injetar(OUT_HTML, css="#barra{padding-right:200px}")
-    print(f"Salvo em: {OUT_HTML} ({OUT_HTML.stat().st_size / 1e6:.1f} MB)")
+    tps_i18n.injetar(out, css="#barra{padding-right:200px}")
+    print(f"Salvo em: {out} ({out.stat().st_size / 1e6:.1f} MB)")
+
+def main():
+    print("Carregando dados...")
+    xyz = np.load(v.TOPO_NPY)
+    elevacao = v.montar_elevador(xyz)
+    sat_bbox = (xyz[:, 0].min(), xyz[:, 1].min(), xyz[:, 0].max(), xyz[:, 1].max())
+    sat = v.obter_satelite_utm(*sat_bbox)
+    lito = v.itx.rotular(gpd.read_file(v.LITOLOGIA_ATUALIZADA).to_crs(31982))
+    lito["formacao"] = lito["unidade"]
+    lineas = gpd.read_file(LINEAMENTOS_GPKG).to_crs(31982)
+    pontos = gpd.read_file(PONTOS_GPKG).to_crs(31982)
+    pocos = gpd.read_file(POCOS_GPKG).to_crs(31982)
+    est_cprm = gpd.read_file(GEOLOGIA_REGIONAL_GPKG, layer="estrutura") if GEOLOGIA_REGIONAL_GPKG.exists() else None
+    est_campo = None
+    if ESTRUTURAL_GPKG.exists():
+        est_campo = gpd.read_file(ESTRUTURAL_GPKG).to_crs(31982)
+        est_campo = est_campo[est_campo["classificacao"].isin(["falha_ou_dique_ambiguo_relevo_negativo", "fratura_falha"])]
+    geoq = gpd.GeoDataFrame(columns=["geometry"], geometry="geometry", crs=31982)
+    if v.GEOQUIMICA_CSV.exists():
+        dg = pd.read_csv(v.GEOQUIMICA_CSV)
+        coord = {r.ponto_id: (r.geometry.x, r.geometry.y) for r in pontos.itertuples()}
+        for i_, r in dg.iterrows():
+            if pd.isna(r["utm_e"]) and pd.notna(r["ponto_id"]) and r["ponto_id"] in coord:
+                dg.loc[i_, "utm_e"], dg.loc[i_, "utm_n"] = coord[r["ponto_id"]]
+        dg = dg.dropna(subset=["utm_e", "utm_n"])
+        geoq = gpd.GeoDataFrame(dg, geometry=gpd.points_from_xy(dg["utm_e"], dg["utm_n"]), crs=31982)
+    horst_gdf = gpd.read_file(HORST_SHP).to_crs(31982)
+    figs, infos = {}, {}
+    for chave, cfg in ZOOMS.items():
+        print(f"  zoom {chave}: {cfg['nome']}")
+        if cfg.get("horst"):
+            figs[chave], infos[chave] = montar_horst(chave, cfg, xyz, elevacao, lito, sat, sat_bbox, lineas, pontos, pocos, est_cprm, est_campo, geoq, horst_gdf)
+        else:
+            figs[chave], infos[chave] = montar_zoom(chave, cfg, xyz, elevacao, lito, sat, sat_bbox, lineas, pontos, pocos, est_cprm, est_campo, geoq)
+        print(f"    {infos[chave]['area_km2']:.1f} km², {infos[chave]['n_pontos']} pontos de campo, {infos[chave]['n_pocos']} poços")
+
+    for nome_pag, pag in PAGINAS.items():
+        escrever_pagina(figs, infos, pag['chaves'], pag['out'], pag['titulo'], pag['h1'], pag.get('extra', ''))
+
 
 
 if __name__ == "__main__":
