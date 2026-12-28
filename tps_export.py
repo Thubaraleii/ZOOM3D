@@ -27,9 +27,9 @@ JS = r"""
   var AUTOR = 'Afonso Henrique de Jesus';
   var TXT = {
     pt: { botao: 'Exportar', menu: 'Exportar figura', f2: 'PNG com legenda', f2d: 'tamanho da tela × 2', f4: 'PNG com legenda — publicação', f4d: 'tamanho da tela × 4 (limite 9000 px)',
-          so: 'PNG só da cena', sod: 'sem legenda, × 2', sodc: 'sem legenda, tamanho da tela', gerando: 'Gerando a figura…', erro: 'Não foi possível gerar a figura.', legenda: 'Legenda', sem: 'Sem itens de legenda ligados.', credito: 'Taió Plumbing System · ' },
+          f1: 'PNG com legenda', f1d: 'tamanho da tela', so: 'PNG só da cena', sod: 'sem legenda, × 2', sodc: 'sem legenda, tamanho da tela', gerando: 'Gerando a figura…', erro: 'Não foi possível gerar a figura.', legenda: 'Legenda', sem: 'Sem itens de legenda ligados.', credito: 'Taió Plumbing System · ' },
     en: { botao: 'Export', menu: 'Export figure', f2: 'PNG with legend', f2d: 'screen size × 2', f4: 'PNG with legend — publication', f4d: 'screen size × 4 (9000 px cap)',
-          so: 'Scene-only PNG', sod: 'no legend, × 2', sodc: 'no legend, screen size', gerando: 'Building the figure…', erro: 'Could not build the figure.', legenda: 'Legend', sem: 'No legend items switched on.', credito: 'Taió Plumbing System · ' }
+          f1: 'PNG with legend', f1d: 'screen size', so: 'Scene-only PNG', sod: 'no legend, × 2', sodc: 'no legend, screen size', gerando: 'Building the figure…', erro: 'Could not build the figure.', legenda: 'Legend', sem: 'No legend items switched on.', credito: 'Taió Plumbing System · ' }
   };
   function idioma() { try { return (/[?&]lang=en/.test(location.search) || localStorage.getItem('tps_lang') === 'en') ? 'en' : 'pt'; } catch (e) { return 'pt'; } }
   function t(k) { return TXT[idioma()][k]; }
@@ -54,6 +54,63 @@ JS = r"""
     return cv && a2 >= 0.35 * innerWidth * innerHeight ? cv : null;
   }
   function ehCanvas(g) { return !!g && g.tagName === 'CANVAS'; }
+
+  // ---- legenda em HTML (telas three.js): a caixa #legenda como esta na tela, redesenhada como imagem (SVG com o HTML dentro)
+  function legendaDom() {
+    var e = document.getElementById('legenda');
+    if (!e || e.hidden) return null;
+    var r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+    return (cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 40 && r.height > 20) ? e : null;
+  }
+  function clonarComEstilo(o) {
+    if (o.nodeType === 3) return o.cloneNode(false);
+    if (o.nodeType !== 1) return null;
+    var cs = getComputedStyle(o); if (cs.display === 'none') return null;
+    var c = o.cloneNode(false), st = '';
+    for (var i = 0; i < cs.length; i++) st += cs[i] + ':' + cs.getPropertyValue(cs[i]) + ';';
+    c.setAttribute('style', st); c.removeAttribute('class'); c.removeAttribute('id'); c.removeAttribute('hidden');
+    if (o.tagName === 'IMG') {
+      try { var k = document.createElement('canvas'); k.width = o.naturalWidth; k.height = o.naturalHeight; k.getContext('2d').drawImage(o, 0, 0); c.setAttribute('src', k.toDataURL('image/png')); } catch (e) { }
+    }
+    Array.prototype.forEach.call(o.childNodes, function (f) { var k2 = clonarComEstilo(f); if (k2) c.appendChild(k2); });
+    return c;
+  }
+  async function legendaComoImagem(el, esc) {
+    var r = el.getBoundingClientRect(), W = Math.ceil(r.width), H = Math.ceil(Math.max(r.height, el.scrollHeight));
+    var c = clonarComEstilo(el);
+    c.style.cssText += ';position:static;left:auto;right:auto;top:auto;bottom:auto;margin:0;width:' + W + 'px;height:auto;max-height:none;overflow:visible;box-sizing:border-box;';
+    var xml = new XMLSerializer().serializeToString(c);
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + Math.round(W * esc) + '" height="' + Math.round(H * esc) + '" viewBox="0 0 ' + W + ' ' + H + '"><foreignObject x="0" y="0" width="' + W + '" height="' + H + '">' + xml + '</foreignObject></svg>';
+    var img = await carregar('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
+    return { img: img, w: W, h: H };
+  }
+  async function gerarCanvasComLegenda(gd, o) {
+    var leg = legendaDom(); if (!leg) return o;
+    var u = 1, li = await legendaComoImagem(leg, u);
+    var fundo = getComputedStyle(document.body).backgroundColor || '#071729', claro = luminancia(fundo) > 0.55;
+    var tinta = claro ? '#1A2230' : '#EEF2F7', suave = claro ? '#5B6678' : '#9AA6B8', regua = claro ? '#C9D0DB' : '#3A4558';
+    var M = 18 * u, LARG = li.w + 2 * M, util = li.w;
+    var medida = document.createElement('canvas').getContext('2d');
+    var titulo = (document.title || '').replace(/\s+/g, ' ').trim();
+    medida.font = '700 ' + 15 * u + 'px system-ui, Segoe UI, Arial, sans-serif';
+    var linhasTit = quebrar(medida, titulo, util);
+    var altCorpo = M + linhasTit.length * 19 * u + 22 * u + li.h, altRodape = 62 * u;
+    var cv = document.createElement('canvas'); cv.width = o.width + Math.round(LARG); cv.height = Math.max(o.height, Math.ceil(altCorpo + altRodape));
+    var ctx = cv.getContext('2d'); ctx.fillStyle = fundo; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.drawImage(o, 0, 0);
+    var x0 = o.width + M, y = M + 14 * u;
+    ctx.strokeStyle = regua; ctx.lineWidth = Math.max(1, u); ctx.beginPath(); ctx.moveTo(o.width, 0); ctx.lineTo(o.width, cv.height); ctx.stroke();
+    ctx.font = '700 ' + 15 * u + 'px system-ui, Segoe UI, Arial, sans-serif'; ctx.fillStyle = tinta;
+    linhasTit.forEach(function (l) { ctx.fillText(l, x0, y); y += 19 * u; });
+    y += 4 * u; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + util, y); ctx.stroke(); y += 14 * u;
+    ctx.drawImage(li.img, x0, y, li.w, li.h);
+    var yr = cv.height - M - 30 * u;
+    ctx.beginPath(); ctx.moveTo(x0, yr - 12 * u); ctx.lineTo(x0 + util, yr - 12 * u); ctx.stroke();
+    ctx.font = '400 ' + 11 * u + 'px system-ui, Segoe UI, Arial, sans-serif'; ctx.fillStyle = suave;
+    ctx.fillText(t('credito') + AUTOR, x0, yr + 4 * u);
+    ctx.fillText(new Date().toLocaleDateString(idioma() === 'en' ? 'en-GB' : 'pt-BR', { day: '2-digit', month: 'long', year: 'numeric' }), x0, yr + 20 * u);
+    return cv;
+  }
 
   // ---- legenda, como esta na tela agora: [{nome, cor, forma: area|linha|ponto}]
   function corValida(c) { return c && c !== 'none' && c !== 'transparent' && c !== 'rgba(0, 0, 0, 0)' ? c : null; }
@@ -124,7 +181,7 @@ JS = r"""
     if (ehCanvas(gd)) {      // three.js / 2D: o quadro como esta na tela (o contexto WebGL guarda o ultimo desenho), sobre o fundo da pagina
       var o = document.createElement('canvas'); o.width = gd.width; o.height = gd.height;
       var cx = o.getContext('2d'); cx.fillStyle = getComputedStyle(document.body).backgroundColor || '#071729'; cx.fillRect(0, 0, o.width, o.height);
-      cx.drawImage(gd, 0, 0); return o;
+      cx.drawImage(gd, 0, 0); return comLegenda ? gerarCanvasComLegenda(gd, o) : o;
     }
     var w = gd.clientWidth, h = gd.clientHeight;
     esc = Math.min(esc, 9000 / Math.max(w, h));
@@ -215,7 +272,7 @@ JS = r"""
     if (menu) { fecharMenu(); return; }
     menu = document.createElement('div'); menu.id = 'tps-exp-menu'; menu.className = 'noi18n'; menu.setAttribute('role', 'menu');
     var tt = document.createElement('div'); tt.className = 't'; tt.textContent = t('menu'); menu.appendChild(tt);
-    var itensMenu = ehCanvas(alvo()) ? [['so', 'sodc', 1, false, '_cena']]
+    var itensMenu = ehCanvas(alvo()) ? (legendaDom() ? [['f1', 'f1d', 1, true, '']] : []).concat([['so', 'sodc', 1, false, '_cena']])
       : [['f2', 'f2d', 2, true, ''], ['f4', 'f4d', 4, true, '_4x'], ['so', 'sod', 2, false, '_cena']];
     itensMenu.forEach(function (o) {
       var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem');
