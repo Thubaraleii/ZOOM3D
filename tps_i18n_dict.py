@@ -598,3 +598,8 @@ DICT.update({
     "Onde falta o mapa local, entra o Tilt regional (mapa aéreo de menor resolução), desenhado mais escuro. É outro mapa, de outra escala e sem barra de cores: não compare as cores com as do mapa local. Origem e processamento a confirmar.":
         "Where the local map is missing, the regional Tilt (lower-resolution airborne map) is used, drawn darker. It is a different map, on a different scale and with no colour bar: do not compare its colours with the local map. Origin and processing to be confirmed.",
 })
+
+# --- Horst sozinho (Dominio sul voltou ao Zoom 3D) ---
+DICT.update({
+    "Horst 3D ↗": "Horst 3D ↗", "Horst 3D": "Horst 3D", "Horst — Taió": "Horst — Taió", "Horst": "Horst",
+})

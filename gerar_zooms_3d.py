@@ -1,6 +1,6 @@
 """Gera os 4 modelos 3D de zoom (HTML autonomo, Plotly) -- recortes de detalhe
 do sistema intrusivo de Taio: (A) Bela Vista, (B) Pechincha, (C) Dominio norte e
-(D) Dominio sul. Cada recorte e um bloco 3D proprio (relevo real do
+(D) Dominio sul (e, em pagina propria, o Horst). Cada recorte e um bloco 3D proprio (relevo real do
 drone + empilhamento sedimentar + soleira/dique + lineamentos + pontos de campo
 + pocos), com troca de textura (geologia / satelite / hipsometria) e exagero
 vertical ajustavel. Os recortes (ZOOMS) sao retangulos UTM 22S (EPSG:31982),
@@ -60,14 +60,14 @@ ZOOMS = {
     "E": dict(nome="Horst", bbox=(581840, 6995690, 605090, 7031150), horst=True),
 }
 HORST_SHP = BANCO / "dados_base" / "horst.shp"
-# duas paginas: o Zoom 3D so com recortes de detalhe; Dominio sul e Horst (escala regional) numa pagina propria, ligada ao 3D regional
+# duas paginas: o Zoom 3D com os recortes de detalhe (A, B, C e o Dominio sul D); o Horst (escala maior, modelo esquematico) sozinho numa pagina propria
 PAGINAS = {
-    "detalhe": dict(chaves=["A", "B", "C"], out=OUT_HTML, titulo="Zoom 3D", h1="<b>Zoom 3D</b> — Taió · detalhe",
+    "detalhe": dict(chaves=["A", "B", "C", "D"], out=OUT_HTML, titulo="Zoom 3D", h1="<b>Zoom 3D</b> — Taió · detalhe",
                     extra='<div class="grupo c-link"><label>Cubos (drone)</label><a href="cubos/cubo_belavista.html"><button type="button" title="Cubo geológico interpretado sobre o relevo do drone — Bela Vista">Bela Vista ↗</button></a>'
                           '<a href="cubos/cubo_norte.html"><button type="button" title="Cubo geológico interpretado sobre o relevo do drone — Setor Norte (pedreira)">Setor Norte ↗</button></a></div>'
                           '<div class="grupo c-link"><label>Cubos (geofísica)</label><a href="cubos/geof_central.html"><button type="button" title="Mapas de magnetometria e sinal analítico sobre o relevo — setor Central">Setor Central ↗</button></a><a href="cubos/geof_norte.html"><button type="button" title="Mapas de magnetometria e sinal analítico sobre o relevo — setor Norte">Setor Norte ↗</button></a><a href="cubos/geof_sul.html"><button type="button" title="Mapas de magnetometria e sinal analítico sobre o relevo — setor Sul">Setor Sul ↗</button></a></div>'
-                          '<div class="grupo c-link"><label>Outras páginas</label><a href="horst_3d_taio.html"><button type="button">Horst e Domínio sul ↗</button></a></div>'),
-    "regional": dict(chaves=["D", "E"], out=OUT_REGIONAL, titulo="Horst e Domínio sul 3D", h1="<b>Horst e Domínio sul</b> — Taió",
+                          '<div class="grupo c-link"><label>Outras páginas</label><a href="horst_3d_taio.html"><button type="button">Horst 3D ↗</button></a></div>'),
+    "regional": dict(chaves=["E"], out=OUT_REGIONAL, titulo="Horst 3D", h1="<b>Horst</b> — Taió",
                      extra='<div class="grupo c-link"><label>Cubos (geofísica)</label><a href="cubos/geof_central.html"><button type="button" title="Mapas de magnetometria e sinal analítico sobre o relevo — setor Central">Setor Central ↗</button></a><a href="cubos/geof_norte.html"><button type="button" title="Mapas de magnetometria e sinal analítico sobre o relevo — setor Norte">Setor Norte ↗</button></a><a href="cubos/geof_sul.html"><button type="button" title="Mapas de magnetometria e sinal analítico sobre o relevo — setor Sul">Setor Sul ↗</button></a></div>'
                            '<div class="grupo c-link"><label>Outras páginas</label><a href="zooms_3d_taio.html"><button type="button">Zoom 3D (detalhe) ↗</button></a></div>'),
 }
@@ -786,6 +786,7 @@ def escrever_pagina(figs, infos, chaves, out, titulo, h1, extra_barra=""):
     import base64
     logo = base64.b64encode(LOGO_PATH.read_bytes()).decode() if LOGO_PATH.exists() else ""
     abas = "".join(f'<button class="aba{" ativo" if i == 0 else ""}" data-z="{c}">({c}) {ZP[c]["nome"]}</button>' for i, c in enumerate(ZP))
+    grupo_recorte = ('<div class="grupo c-fundo"><label>Recorte</label>' + abas + '</div>') if len(ZP) > 1 else ""   # um recorte só: sem o grupo
     html = f"""<!DOCTYPE html>
 <html lang="pt-br"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{titulo} — Taió Plumbing System</title>
@@ -810,7 +811,7 @@ def escrever_pagina(figs, infos, chaves, out, titulo, h1, extra_barra=""):
 </style></head><body>
 <img id="logo" src="data:image/png;base64,{logo}">
 <div id="barra"><h1>{h1}</h1>
- <div class="grupo c-fundo"><label>Recorte</label>{abas}</div>
+ {grupo_recorte}
  <div class="grupo c-fundo"><label>Fundo</label><button class="tex ativo" data-t="tex_geologia">Geologia</button><button class="tex" data-t="tex_satelite">Satélite</button><button class="tex" data-t="tex_hipsometria">Hipsometria</button></div>
  <div class="grupo c-fundo"><label>Exagero vertical</label><select id="exag"><option value="1">1×</option><option value="2">2×</option><option value="3" selected>3×</option><option value="5">5×</option><option value="8">8×</option></select></div>
  <div class="grupo c-fundo"><label>Tema</label><button id="t-esc" class="ativo">Escuro</button><button id="t-cla">Claro</button></div>

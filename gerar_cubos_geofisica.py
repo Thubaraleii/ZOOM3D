@@ -42,9 +42,9 @@ TEX_MAX = 2048          # maior lado da textura (px)
 GRADE_MAX = 480         # maior lado da grade do relevo (vertices)
 
 SETORES = {
-    "central": dict(nome="Central", pasta="Central", prefixo="Taio_Central", link_rotulo="Horst e Domínio sul", link="../horst_3d_taio.html"),
+    "central": dict(nome="Central", pasta="Central", prefixo="Taio_Central", link_rotulo="Horst 3D", link="../horst_3d_taio.html"),
     "norte": dict(nome="Norte", pasta="Norte", prefixo="Taio_Norte", link_rotulo="Zoom 3D (Bela Vista)", link="../zooms_3d_taio.html"),
-    "sul": dict(nome="Sul", pasta="Sul", prefixo="Taio_Sul", link_rotulo="Horst e Domínio sul", link="../horst_3d_taio.html"),
+    "sul": dict(nome="Sul", pasta="Sul", prefixo="Taio_Sul", link_rotulo="Horst 3D", link="../horst_3d_taio.html"),
 }
 PRODUTOS = [("mag", "Magnetometria", "Mag", "campo magnético, em nT (ver a barra)"),
             ("sa", "Sinal analítico", "Sinal_Analitico", "amplitude do sinal analítico (unidade na barra)")]

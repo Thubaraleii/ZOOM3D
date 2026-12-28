@@ -132,7 +132,7 @@ Projeto: *Architecture and Geochemical Evolution of the Taió Intrusive Plumbing
 ## Duas páginas e cubos de detalhe
 
 - `zooms_3d_taio.html` (**Zoom 3D**) agora só tem os recortes de detalhe: Bela Vista, Pechincha e Domínio norte. A barra tem links para os **cubos geológicos sobre o relevo do drone** (Bela Vista e Setor Norte, pasta `cubos/`). A geometria em profundidade dos cubos não é medida.
-- `horst_3d_taio.html` reúne o **Domínio sul** e o **Horst** (escala maior, modelo esquemático), com link de ida e volta.
+- `horst_3d_taio.html` traz só o **Horst** (escala maior, modelo esquemático), com link de ida e volta; o **Domínio sul** (D) fica no Zoom 3D com A, B e C.
 - Os dois são gerados por `gerar_zooms_3d.py` (dicionário `PAGINAS`).
 
 ## Cubinhos de geofísica (Central, Norte e Sul)
