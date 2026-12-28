@@ -813,8 +813,8 @@ def escrever_pagina(figs, infos, chaves, out, titulo, h1, extra_barra=""):
  <div class="grupo c-camadas"><label>Camadas</label><button class="cam ativo" data-m="campo">Pontos de campo</button><button class="cam ativo" data-m="geoq">Geoquímica (Alto/Baixo-Ti)</button><button class="cam ativo" data-m="pocos">Poços</button></div>
  <div class="grupo c-camadas"><label>Estruturas</label><button class="cam ativo" data-m="est_falha">Falha CPRM</button><button class="cam ativo" data-m="est_fratura">Fratura CPRM</button><button class="cam ativo" data-m="est_campo">Falha de campo</button><button class="cam ativo" data-m="lin_pos">Lineam. (+)</button><button class="cam ativo" data-m="lin_neg">Lineam. (−)</button></div>
  <div class="grupo c-camera"><label>Câmera</label><button class="cm" data-c="-1.25,-1.45,0.95">Oblíqua</button><button class="cm" data-c="0,-0.01,2.2">Planta</button><button class="cm" data-c="0,-2,0.25">Perfil O→L</button><button class="cm" data-c="-2,0,0.25">Perfil S→N</button></div>
- <div class="grupo c-corte"><label>Corte</label><select id="ceixo"><option value="">Sem corte</option><option value="x">Leste–Oeste (X)</option><option value="y">Norte–Sul (Y)</option></select>
-  <input type="range" id="cpos" min="5" max="95" value="50" style="width:130px"><button id="cinv">Inverter lado</button></div>
+ <div class="grupo c-corte"><label>Corte</label><button class="cx ativo" data-v="">Sem corte</button><button class="cx" data-v="x">Leste–Oeste (X)</button><button class="cx" data-v="y">Norte–Sul (Y)</button><select id="ceixo" style="display:none" aria-hidden="true" tabindex="-1"><option value="">Sem corte</option><option value="x">Leste–Oeste (X)</option><option value="y">Norte–Sul (Y)</option></select>
+  <input type="range" id="cpos" min="5" max="95" value="50" style="width:130px" disabled aria-label="Posição do corte"><button id="cinv" disabled>Inverter lado</button></div>
  <div class="grupo c-tempo" id="g-horst" style="display:none"><label>Horst</label><input type="range" id="hT" min="0" max="100" value="0" style="width:150px"><span id="hTv" style="min-width:44px;text-align:right">0 m</span><button id="hAnim">Subir / descer</button><button class="cam ativo" data-m="plano_falha">Planos de falha</button><button class="cam ativo" data-m="linhas_horst">Traços</button><button class="cam ativo" data-m="rotulos_horst">Rótulos</button></div>
  {extra_barra}
  <div id="info"></div></div>
@@ -1017,6 +1017,10 @@ document.querySelectorAll('.tex').forEach(function(b) {{ b.onclick = function() 
 document.querySelectorAll('.cam').forEach(function(b) {{ b.onclick = function() {{
   camadasOn[b.dataset.m] = !camadasOn[b.dataset.m]; b.classList.toggle('ativo', camadasOn[b.dataset.m]); aplicar(atual); }}; }});
 document.getElementById('ceixo').onchange = function() {{ CORTE.eixo = this.value; CORTE.frac = parseFloat(document.getElementById('cpos').value) / 100; aplicar(atual); }};
+document.querySelectorAll('.cx').forEach(function(b) {{ b.onclick = function() {{
+  var sel = document.getElementById('ceixo'); sel.value = b.dataset.v; sel.onchange();
+  document.querySelectorAll('.cx').forEach(function(x) {{ x.classList.toggle('ativo', x === b); }});
+  document.getElementById('cpos').disabled = !b.dataset.v; document.getElementById('cinv').disabled = !b.dataset.v; }}; }});
 document.getElementById('cpos').oninput = function() {{ CORTE.frac = parseFloat(this.value) / 100; if (CORTE.eixo) aplicarCorte(atual); }};
 document.getElementById('cinv').onclick = function() {{ CORTE.inv = !CORTE.inv; this.classList.toggle('ativo', CORTE.inv); if (CORTE.eixo) aplicarCorte(atual); }};
 document.getElementById('exag').onchange = function() {{ EXAG = parseFloat(this.value); aplicar(atual); }};
