@@ -589,3 +589,12 @@ DICT.update({
     "Projeção nas paredes: o mapa de superfície repetido para baixo (extrusão vertical), escurecendo com a profundidade. Não há dado de profundidade: não leia isso como corpo em subsuperfície.":
         "Projection on the walls: the surface map repeated downward (vertical extrusion), darkening with depth. There is no depth data: do not read this as a body in the subsurface.",
 })
+
+# --- cubinhos de geofisica: Tilt regional onde falta o mapa local ---
+DICT.update({
+    "Tilt regional (fora do mapa local)": "Regional Tilt (outside the local map)",
+    "Onde falta o mapa local, entra o Tilt regional (mapa aéreo de menor resolução, outra escala, sem barra de cores), mais escuro. Não compare as cores com as do mapa local.":
+        "Where the local map is missing, the regional Tilt is used (lower-resolution airborne map, a different scale, no colour bar), drawn darker. Do not compare its colours with the local map.",
+    "Onde falta o mapa local, entra o Tilt regional (mapa aéreo de menor resolução), desenhado mais escuro. É outro mapa, de outra escala e sem barra de cores: não compare as cores com as do mapa local. Origem e processamento a confirmar.":
+        "Where the local map is missing, the regional Tilt (lower-resolution airborne map) is used, drawn darker. It is a different map, on a different scale and with no colour bar: do not compare its colours with the local map. Origin and processing to be confirmed.",
+})

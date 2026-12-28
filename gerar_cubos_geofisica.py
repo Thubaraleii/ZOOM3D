@@ -36,6 +36,7 @@ import tps_i18n  # noqa: E402  (botao EN/Hub/informacao, copia da pasta _i18n)
 
 GEOF = MESTRADO / "0_ORGANIZADO" / "02_Dados_GIS_Base" / "Geofisica_Organizada"
 SAIDA = AQUI / "cubos"
+REGIONAL = GEOF / "Regional" / "Regional_Tilt_AGG_mag_4012.tif"   # Tilt da magnetometria aerea (AGG): imagem RGBA, sem barra de cores
 CRS = "EPSG:31982"
 TEX_MAX = 2048          # maior lado da textura (px)
 GRADE_MAX = 480         # maior lado da grade do relevo (vertices)
@@ -88,6 +89,27 @@ def ler_mapa(caminho):
         return rgba, ext
 
 
+def recorte_regional(caminho, bbox, margem=150.0, lado_max=1024):
+    """Recorta o mapa regional (Tilt) na area do cubo (+ margem), em UTM 22S, bilinear sobre cor pre-multiplicada.
+    Devolve (rgba uint8, extensao, fracao de pixels com dado)."""
+    x0, y0, x1, y1 = bbox[0] - margem, bbox[1] - margem, bbox[2] + margem, bbox[3] + margem
+    res = max(x1 - x0, y1 - y0) / lado_max
+    w, h = int(np.ceil((x1 - x0) / res)), int(np.ceil((y1 - y0) / res))
+    dst_tr = from_origin(x0, y1, res, res)
+    with rasterio.open(caminho) as r:
+        a = r.read().astype("float32")
+        alfa = (a[3] > 127) if r.count >= 4 else np.ones(a.shape[1:], bool)
+        pm = np.stack([a[0] * alfa, a[1] * alfa, a[2] * alfa, alfa * 255.0]).astype("float32")
+        out = np.zeros((4, h, w), "float32")
+        for b in range(4):
+            reproject(pm[b], out[b], src_transform=r.transform, src_crs=r.crs, dst_transform=dst_tr, dst_crs=CRS, resampling=Resampling.bilinear)
+    al = out[3] / 255.0
+    rgb = np.where(al > 0.02, out[:3] / np.maximum(al, 1e-6), 0)
+    rgba = np.dstack([rgb.transpose(1, 2, 0), al * 255]).clip(0, 255).astype("uint8")
+    rgba = np.pad(rgba, ((1, 1), (1, 1), (0, 0)))
+    return rgba, (x0 - res, y0 - res, x1 + res, y1 + res), float((al > 0.5).mean())
+
+
 def barra_cores(caminho, altura=340):
     im = Image.open(caminho).convert("RGB")
     a = np.array(im); nao_branco = np.where(a.min(axis=2) < 245)
@@ -124,7 +146,12 @@ def gerar(chave, cfg, xyz):
             f"grade do relevo de {(x1 - x0) / (nx - 1):.0f} m (o relevo do modelo é mais grosseiro que os mapas de geofísica). "
             "Fonte dos mapas: arquivos em Geofisica_Organizada; origem e processamento a confirmar.")
     print(f"{chave}: bbox {[round(c) for c in (x0, y0, x1, y1)]}, grade {nx}x{ny}, z {zmin:.0f}-{zmax:.0f} m, {len(pts)} pontos de relevo")
-    return dict(chave=chave, bbox=[round(c, 2) for c in (x0, y0, x1, y1)], nx=nx, ny=ny, zmin=zmin, zmax=zmax, zbase=zbase,
+    reg = None
+    if REGIONAL.exists():
+        rgba_r, ext_r, frac = recorte_regional(REGIONAL, (x0, y0, x1, y1))
+        print(f"  regional (Tilt): recorte {rgba_r.shape[1]}x{rgba_r.shape[0]}, {frac * 100:.0f}% do recorte com dado")
+        reg = dict(extent=[round(e, 2) for e in ext_r], img=webp_b64(Image.fromarray(rgba_r, "RGBA"), q=85), cobertura=round(frac, 3))
+    return dict(chave=chave, regional=reg, bbox=[round(c, 2) for c in (x0, y0, x1, y1)], nx=nx, ny=ny, zmin=zmin, zmax=zmax, zbase=zbase,
                 z=base64.b64encode(gz.tobytes()).decode(), produtos=prods, info_html=info)
 
 

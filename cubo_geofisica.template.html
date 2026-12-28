@@ -40,7 +40,7 @@
  <div class="g c-fundo" id="fundo"><span>Fundo</span></div>
  <div class="g c-fundo"><span>Exagero vertical</span><select id="exag"><option value="1">1×</option><option value="2" selected>2×</option><option value="3">3×</option><option value="5">5×</option><option value="8">8×</option></select></div>
  <div class="g c-fundo" id="tema"><span>Tema</span><button id="t-esc" class="on">Escuro</button><button id="t-cla">Claro</button></div>
- <div class="g c-camadas"><span>Camadas</span><button id="bproj" class="on" title="Repete o mapa de superfície para baixo nas quatro paredes do bloco, escurecendo com a profundidade. É extrusão vertical: não é profundidade medida nem modelada.">Projeção nas paredes</button></div>
+ <div class="g c-camadas"><span>Camadas</span><button id="breg" class="on" title="Onde falta o mapa local, entra o Tilt regional (mapa aéreo de menor resolução, outra escala, sem barra de cores), mais escuro. Não compare as cores com as do mapa local.">Tilt regional (fora do mapa local)</button><button id="bproj" class="on" title="Repete o mapa de superfície para baixo nas quatro paredes do bloco, escurecendo com a profundidade. É extrusão vertical: não é profundidade medida nem modelada.">Projeção nas paredes</button></div>
  <div class="g c-camera" id="vistas"><span>Câmera</span><button data-v="obl">Oblíqua</button><button data-v="pla">Planta</button><button data-v="ol">Perfil O→L</button><button data-v="sn">Perfil S→N</button><button id="girar">Girar</button></div>
  <div class="g c-analise"><span>Painel</span><button id="bleg" class="on">Legenda</button></div>
  <div class="g c-link"><span>Outras páginas</span><a class="bt" href="{{LINK_ZOOM}}">{{ROTULO_LINK}} ↗</a></div>
@@ -53,6 +53,7 @@
   <div id="leg-itens"></div>
   <div class="nota">Mapa de cores no formato de imagem (GeoTIFF RGB) com a barra de cores recebida; os valores numéricos não vieram junto. A escala é própria deste setor: não compare as cores com as de outro setor.</div>
   <div class="nota">O volume abaixo do relevo é só para dar forma ao bloco: não há geologia nem geofísica em profundidade.</div>
+  <div class="nota" id="nota-reg">Onde falta o mapa local, entra o Tilt regional (mapa aéreo de menor resolução), desenhado mais escuro. É outro mapa, de outra escala e sem barra de cores: não compare as cores com as do mapa local. Origem e processamento a confirmar.</div>
   <div class="nota" id="nota-proj">Projeção nas paredes: o mapa de superfície repetido para baixo (extrusão vertical), escurecendo com a profundidade. Não há dado de profundidade: não leia isso como corpo em subsuperfície.</div>
  </div>
  <div id="info" class="caixa"></div>
@@ -128,17 +129,9 @@ lados.forEach(l => grupo.add(new THREE.Mesh(parede(l), matLado)));
 const sobreposicoes = {}, projecoes = {};
 let projOn = true, atual = null;
 const loader = new THREE.TextureLoader();
-D.produtos.forEach(pr => {
-  const e = pr.extent;
-  const j0 = Math.max(0, Math.floor((e[0] - X0) / dxg) - 1), j1 = Math.min(nx - 1, Math.ceil((e[2] - X0) / dxg) + 1);
-  const i0 = Math.max(0, Math.floor((e[1] - Y0) / dyg) - 1), i1 = Math.min(ny - 1, Math.ceil((e[3] - Y0) / dyg) + 1);
-  const tex = loader.load(pr.img, () => { desenhar(); });
-  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
-  const mat = new THREE.MeshBasicMaterial({map: tex, alphaTest: 0.45, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2});
-  const m = new THREE.Mesh(malha(i0, i1, j0, j1, e, 0.4), mat); m.visible = false; grupo.add(m);
-  sobreposicoes[pr.id] = m;
   // projecao vertical do mapa nas 4 paredes: cada ponto da parede usa o pixel COM DADO mais proximo, andando para dentro do mapa
   // (a borda do mapa e transparente); mesma cor para baixo, escurecendo com a profundidade (so efeito visual)
+function projetar(chave, src, tex, e, polOff) {
   const img = new Image();
   img.onload = () => {
     const W = img.naturalWidth, H = img.naturalHeight, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
@@ -162,10 +155,33 @@ D.produtos.forEach(pr => {
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(cor, 3)); g.setIndex(idx);
     const tp = tex.clone(); tp.needsUpdate = true; tp.wrapS = tp.wrapT = THREE.ClampToEdgeWrapping;
     const mp = new THREE.Mesh(g, new THREE.MeshBasicMaterial({map: tp, vertexColors: true, alphaTest: 0.45, side: THREE.DoubleSide}));
-    mp.visible = (atual === pr.id) && projOn; grupo.add(mp); projecoes[pr.id] = mp; desenhar();
+    mp.material.polygonOffset = polOff; mp.material.polygonOffsetFactor = -2; mp.material.polygonOffsetUnits = -2; if (chave === 'reg') mp.material.color.setScalar(0.72);
+    grupo.add(mp); projecoes[chave] = mp; aplicarVis(); desenhar();
   };
-  img.src = pr.img;
+  img.src = src;
+}
+
+D.produtos.forEach(pr => {
+  const e = pr.extent;
+  const j0 = Math.max(0, Math.floor((e[0] - X0) / dxg) - 1), j1 = Math.min(nx - 1, Math.ceil((e[2] - X0) / dxg) + 1);
+  const i0 = Math.max(0, Math.floor((e[1] - Y0) / dyg) - 1), i1 = Math.min(ny - 1, Math.ceil((e[3] - Y0) / dyg) + 1);
+  const tex = loader.load(pr.img, () => { desenhar(); });
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const mat = new THREE.MeshBasicMaterial({map: tex, alphaTest: 0.45, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2});
+  const m = new THREE.Mesh(malha(i0, i1, j0, j1, e, 0.4), mat); m.visible = false; grupo.add(m);
+  sobreposicoes[pr.id] = m;
+  projetar(pr.id, pr.img, tex, e, true);
 });
+
+// mapa regional (Tilt): por baixo do mapa local, so aparece onde o local nao cobre
+let regOn = true, regMalha = null;
+if (D.regional) {
+  const er = D.regional.extent, tr = loader.load(D.regional.img, () => { desenhar(); });
+  tr.colorSpace = THREE.SRGBColorSpace; tr.anisotropy = 4;
+  const mr = new THREE.MeshBasicMaterial({map: tr, alphaTest: 0.45, side: THREE.DoubleSide, color: 0xb8b8b8});
+  regMalha = new THREE.Mesh(malha(0, ny - 1, 0, nx - 1, er, 0.15), mr); regMalha.visible = false; grupo.add(regMalha);
+  projetar('reg', D.regional.img, tr, er, false);
+} else { document.getElementById('breg').hidden = true; document.getElementById('nota-reg').hidden = true; }
 
 // interface
 const fundo = document.getElementById('fundo');
@@ -179,16 +195,25 @@ D.produtos.forEach(pr => {
   legItens.appendChild(d);
 });
 const dr = document.createElement('div'); dr.id = 'leg-relevo'; dr.hidden = true; dr.textContent = 'Relevo do modelo 3D do projeto, em cinza, só para dar forma ao terreno.'; legItens.appendChild(dr);
+function aplicarVis() {
+  const id = atual, local = id && id !== 'relevo';
+  Object.keys(projecoes).forEach(k => { if (k !== 'reg') projecoes[k].visible = (k === id) && projOn; });
+  if (projecoes.reg) projecoes.reg.visible = local && regOn && projOn;
+  if (regMalha) regMalha.visible = local && regOn;
+  document.getElementById('nota-proj').hidden = !(projOn && local);
+  document.getElementById('nota-reg').hidden = !(D.regional && regOn && local);
+}
 function escolher(id) {
   atual = id;
   Object.keys(botoes).forEach(k => botoes[k].classList.toggle('on', k === id));
-  Object.keys(sobreposicoes).forEach(k => { sobreposicoes[k].visible = (k === id); if (projecoes[k]) projecoes[k].visible = (k === id) && projOn; });
-  document.getElementById('nota-proj').hidden = !(projOn && id !== 'relevo');
+  Object.keys(sobreposicoes).forEach(k => { sobreposicoes[k].visible = (k === id); });
+  aplicarVis();
   document.querySelectorAll('#legenda [id^="leg-"]').forEach(e => { if (e.id !== 'leg-itens') e.hidden = e.id !== 'leg-' + id; });
   desenhar();
 }
 document.getElementById('info').innerHTML = D.info_html;
 document.getElementById('bleg').onclick = e => { const l = document.getElementById('legenda'); l.hidden = !l.hidden; e.target.classList.toggle('on', !l.hidden); };
+document.getElementById('breg').onclick = e => { regOn = !regOn; e.target.classList.toggle('on', regOn); aplicarVis(); desenhar(); };
 document.getElementById('bproj').onclick = e => { projOn = !projOn; e.target.classList.toggle('on', projOn); escolher(atual); };
 document.getElementById('exag').onchange = e => { grupo.scale.z = parseFloat(e.target.value); desenhar(); };
 grupo.scale.z = 2;
