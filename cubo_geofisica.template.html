@@ -38,7 +38,7 @@
 <div id="barra"><h1><b>{{TITULO}}</b></h1>
  <div id="tps-slot"></div>
  <div class="g c-fundo" id="fundo"><span>Fundo</span></div>
- <div class="g c-fundo"><span>Exagero vertical</span><select id="exag"><option value="1">1×</option><option value="2" selected>2×</option><option value="3">3×</option><option value="5">5×</option><option value="8">8×</option></select></div>
+ <div class="g c-fundo"><span>Exagero vertical</span><select id="exag" title="Exagero vertical (1x = escala real)" aria-label="Exagero vertical"><option value="1">1×</option><option value="2">2×</option><option value="3" selected>3× (padrão)</option><option value="5">5×</option><option value="8">8×</option></select></div>
  <div class="g c-fundo" id="tema"><span>Tema</span><button id="t-esc" class="on">Escuro</button><button id="t-cla">Claro</button></div>
  <div class="g c-camadas"><span>Camadas</span><button id="breg" class="on" title="Onde falta o mapa local, entra o Tilt regional (mapa aéreo de menor resolução, outra escala, sem barra de cores), mais escuro. Não compare as cores com as do mapa local.">Tilt regional (fora do mapa local)</button><button id="bproj" class="on" title="Repete o mapa de superfície para baixo nas quatro paredes do bloco, escurecendo com a profundidade. É extrusão vertical: não é profundidade medida nem modelada.">Projeção nas paredes</button></div>
  <div class="g c-camera" id="vistas"><span>Câmera</span><button data-v="obl">Oblíqua</button><button data-v="pla">Planta</button><button data-v="ol">Perfil O→L</button><button data-v="sn">Perfil S→N</button><button id="girar">Girar</button></div>
@@ -216,7 +216,7 @@ document.getElementById('bleg').onclick = e => { const l = document.getElementBy
 document.getElementById('breg').onclick = e => { regOn = !regOn; e.target.classList.toggle('on', regOn); aplicarVis(); desenhar(); };
 document.getElementById('bproj').onclick = e => { projOn = !projOn; e.target.classList.toggle('on', projOn); escolher(atual); };
 document.getElementById('exag').onchange = e => { grupo.scale.z = parseFloat(e.target.value); desenhar(); };
-grupo.scale.z = 2;
+grupo.scale.z = 3;
 function tema(claro) {
   document.body.classList.toggle('claro', claro);
   document.getElementById('t-esc').classList.toggle('on', !claro); document.getElementById('t-cla').classList.toggle('on', claro);

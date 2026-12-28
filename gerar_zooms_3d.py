@@ -813,7 +813,7 @@ def escrever_pagina(figs, infos, chaves, out, titulo, h1, extra_barra=""):
 <div id="barra"><h1>{h1}</h1>
  {grupo_recorte}
  <div class="grupo c-fundo"><label>Fundo</label><button class="tex ativo" data-t="tex_geologia">Geologia</button><button class="tex" data-t="tex_satelite">Satélite</button><button class="tex" data-t="tex_hipsometria">Hipsometria</button></div>
- <div class="grupo c-fundo"><label>Exagero vertical</label><select id="exag"><option value="1">1×</option><option value="2">2×</option><option value="3" selected>3×</option><option value="5">5×</option><option value="8">8×</option></select></div>
+ <div class="grupo c-fundo"><label>Exagero vertical</label><select id="exag" title="Exagero vertical (1x = escala real)" aria-label="Exagero vertical"><option value="1">1×</option><option value="2">2×</option><option value="3" selected>3× (padrão)</option><option value="5">5×</option><option value="8">8×</option></select></div>
  <div class="grupo c-fundo"><label>Tema</label><button id="t-esc" class="ativo">Escuro</button><button id="t-cla">Claro</button></div>
  <div class="grupo c-camadas"><label>Camadas</label><button class="cam ativo" data-m="campo">Pontos de campo</button><button class="cam ativo" data-m="geoq">Geoquímica (Alto/Baixo-Ti)</button><button class="cam ativo" data-m="pocos">Poços</button></div>
  <div class="grupo c-camadas"><label>Estruturas</label><button class="cam ativo" data-m="est_falha">Falha CPRM</button><button class="cam ativo" data-m="est_fratura">Fratura CPRM</button><button class="cam ativo" data-m="est_campo">Falha de campo</button><button class="cam ativo" data-m="lin_pos">Lineam. (+)</button><button class="cam ativo" data-m="lin_neg">Lineam. (−)</button></div>

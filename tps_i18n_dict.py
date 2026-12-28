@@ -646,3 +646,5 @@ RX.append([r"^Contato do mapa: lito_detalhe \(MyProject\.gdb\)\. Relevo: drone n
            "Map contact: lito_detalhe (MyProject.gdb). Relief: drone on open ground + contour lines under the forest. $1% of the cube is outcropping sill. Cover = the smaller of the max. thickness and (distance to the finger × tan of the dip)."])
 RX.append([r"^Origem \(NW\): E (\d+) · N (\d+) · (.+)\. Soleira com espessura constante; o dique ao norte não foi vetorizado\.$", "",
            "Origin (NW): E $1 · N $2 · $3. Sill of constant thickness; the dike to the north was not digitised."])
+
+DICT.update({"8× (padrão)": "8× (default)"})
