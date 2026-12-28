@@ -40,6 +40,7 @@
  <div class="g c-fundo" id="fundo"><span>Fundo</span></div>
  <div class="g c-fundo"><span>Exagero vertical</span><select id="exag"><option value="1">1×</option><option value="2" selected>2×</option><option value="3">3×</option><option value="5">5×</option><option value="8">8×</option></select></div>
  <div class="g c-fundo" id="tema"><span>Tema</span><button id="t-esc" class="on">Escuro</button><button id="t-cla">Claro</button></div>
+ <div class="g c-camadas"><span>Camadas</span><button id="bproj" class="on" title="Repete o mapa de superfície para baixo nas quatro paredes do bloco, escurecendo com a profundidade. É extrusão vertical: não é profundidade medida nem modelada.">Projeção nas paredes</button></div>
  <div class="g c-camera" id="vistas"><span>Câmera</span><button data-v="obl">Oblíqua</button><button data-v="pla">Planta</button><button data-v="ol">Perfil O→L</button><button data-v="sn">Perfil S→N</button><button id="girar">Girar</button></div>
  <div class="g c-analise"><span>Painel</span><button id="bleg" class="on">Legenda</button></div>
  <div class="g c-link"><span>Outras páginas</span><a class="bt" href="{{LINK_ZOOM}}">{{ROTULO_LINK}} ↗</a></div>
@@ -52,6 +53,7 @@
   <div id="leg-itens"></div>
   <div class="nota">Mapa de cores no formato de imagem (GeoTIFF RGB) com a barra de cores recebida; os valores numéricos não vieram junto. A escala é própria deste setor: não compare as cores com as de outro setor.</div>
   <div class="nota">O volume abaixo do relevo é só para dar forma ao bloco: não há geologia nem geofísica em profundidade.</div>
+  <div class="nota" id="nota-proj">Projeção nas paredes: o mapa de superfície repetido para baixo (extrusão vertical), escurecendo com a profundidade. Não há dado de profundidade: não leia isso como corpo em subsuperfície.</div>
  </div>
  <div id="info" class="caixa"></div>
 </div>
@@ -123,7 +125,8 @@ lados.forEach(l => grupo.add(new THREE.Mesh(parede(l), matLado)));
   grupo.add(new THREE.Mesh(g, matLado)); }
 
 // mapas de geofisica (um por produto), desenhados sobre o relevo
-const sobreposicoes = {};
+const sobreposicoes = {}, projecoes = {};
+let projOn = true, atual = null;
 const loader = new THREE.TextureLoader();
 D.produtos.forEach(pr => {
   const e = pr.extent;
@@ -134,6 +137,34 @@ D.produtos.forEach(pr => {
   const mat = new THREE.MeshBasicMaterial({map: tex, alphaTest: 0.45, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2});
   const m = new THREE.Mesh(malha(i0, i1, j0, j1, e, 0.4), mat); m.visible = false; grupo.add(m);
   sobreposicoes[pr.id] = m;
+  // projecao vertical do mapa nas 4 paredes: cada ponto da parede usa o pixel COM DADO mais proximo, andando para dentro do mapa
+  // (a borda do mapa e transparente); mesma cor para baixo, escurecendo com a profundidade (so efeito visual)
+  const img = new Image();
+  img.onload = () => {
+    const W = img.naturalWidth, H = img.naturalHeight, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const cx = cv.getContext('2d', {willReadFrequently: true}); cx.drawImage(img, 0, 0); const A = cx.getImageData(0, 0, W, H).data;
+    const tem = (u, v) => { const c = Math.min(W - 1, Math.max(0, Math.round(u * (W - 1)))), r = Math.min(H - 1, Math.max(0, Math.round((1 - v) * (H - 1)))); return A[(r * W + c) * 4 + 3] > 128; };
+    const DIR = [[0, 1], [0, -1], [1, 0], [-1, 0]];
+    const pos = [], uv = [], cor = [], idx = [], MAXP = 80;
+    let n = 0;
+    lados.forEach((lado, li) => {
+      lado.forEach((pt, k) => {
+        let u = Math.min(1, Math.max(0, (pt[0] + CX - e[0]) / (e[2] - e[0]))), v = Math.min(1, Math.max(0, (pt[1] + CY - e[1]) / (e[3] - e[1])));
+        let ok = tem(u, v);
+        for (let t = 1; !ok && t <= MAXP; t++) { const uu = u + DIR[li][0] * t / W, vv = v + DIR[li][1] * t / H; if (tem(uu, vv)) { u = uu; v = vv; ok = true; } }
+        if (!ok) { u = -1; v = -1; }           // sem dado perto: UV fora do mapa (transparente) e a parede cinza aparece
+        pos.push(pt[0], pt[1], pt[2] + 0.2, pt[0], pt[1], zb); uv.push(u, v, u, v); cor.push(1, 1, 1, 0.3, 0.3, 0.3);
+        if (k) { const a = n + (k - 1) * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+      });
+      n += lado.length * 2;
+    });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(cor, 3)); g.setIndex(idx);
+    const tp = tex.clone(); tp.needsUpdate = true; tp.wrapS = tp.wrapT = THREE.ClampToEdgeWrapping;
+    const mp = new THREE.Mesh(g, new THREE.MeshBasicMaterial({map: tp, vertexColors: true, alphaTest: 0.45, side: THREE.DoubleSide}));
+    mp.visible = (atual === pr.id) && projOn; grupo.add(mp); projecoes[pr.id] = mp; desenhar();
+  };
+  img.src = pr.img;
 });
 
 // interface
@@ -148,16 +179,17 @@ D.produtos.forEach(pr => {
   legItens.appendChild(d);
 });
 const dr = document.createElement('div'); dr.id = 'leg-relevo'; dr.hidden = true; dr.textContent = 'Relevo do modelo 3D do projeto, em cinza, só para dar forma ao terreno.'; legItens.appendChild(dr);
-let atual = null;
 function escolher(id) {
   atual = id;
   Object.keys(botoes).forEach(k => botoes[k].classList.toggle('on', k === id));
-  Object.keys(sobreposicoes).forEach(k => sobreposicoes[k].visible = (k === id));
+  Object.keys(sobreposicoes).forEach(k => { sobreposicoes[k].visible = (k === id); if (projecoes[k]) projecoes[k].visible = (k === id) && projOn; });
+  document.getElementById('nota-proj').hidden = !(projOn && id !== 'relevo');
   document.querySelectorAll('#legenda [id^="leg-"]').forEach(e => { if (e.id !== 'leg-itens') e.hidden = e.id !== 'leg-' + id; });
   desenhar();
 }
 document.getElementById('info').innerHTML = D.info_html;
 document.getElementById('bleg').onclick = e => { const l = document.getElementById('legenda'); l.hidden = !l.hidden; e.target.classList.toggle('on', !l.hidden); };
+document.getElementById('bproj').onclick = e => { projOn = !projOn; e.target.classList.toggle('on', projOn); escolher(atual); };
 document.getElementById('exag').onchange = e => { grupo.scale.z = parseFloat(e.target.value); desenhar(); };
 grupo.scale.z = 2;
 function tema(claro) {

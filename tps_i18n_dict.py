@@ -580,3 +580,12 @@ DICT.update({
     "Geofísica regional: Tilt da magnetometria aérea (AGG) em cores do próprio mapa, sem barra de cores nem valores; cobre só parte da área (≈ 112 × 126 km); a superfície tem passo de 350 m e o mapa original ~78 m. Origem e processamento: a confirmar. Some quando a seção dos poços está aberta.":
         "Regional geophysics: Tilt of the airborne magnetometry (AGG) in the map's own colours, with no colour bar or values; it covers only part of the area (≈ 112 × 126 km); the surface has a 350 m step and the original map ~78 m. Origin and processing: to be confirmed. It disappears while the well section is open.",
 })
+
+# --- cubinhos de geofisica: projecao nas paredes ---
+DICT.update({
+    "Projeção nas paredes": "Projection on the walls",
+    "Repete o mapa de superfície para baixo nas quatro paredes do bloco, escurecendo com a profundidade. É extrusão vertical: não é profundidade medida nem modelada.":
+        "Repeats the surface map downward on the four walls of the block, darkening with depth. It is a vertical extrusion: it is neither measured nor modelled depth.",
+    "Projeção nas paredes: o mapa de superfície repetido para baixo (extrusão vertical), escurecendo com a profundidade. Não há dado de profundidade: não leia isso como corpo em subsuperfície.":
+        "Projection on the walls: the surface map repeated downward (vertical extrusion), darkening with depth. There is no depth data: do not read this as a body in the subsurface.",
+})
