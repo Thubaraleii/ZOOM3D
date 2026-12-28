@@ -665,3 +665,4 @@ DICT.update({
         "The button colour tells the function, not the content: filled = on; outline only = off. The same groups and colours appear on every page, in both the dark and light themes.",
 })
 
+DICT.update({"Botões": "Buttons"})
