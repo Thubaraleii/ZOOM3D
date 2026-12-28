@@ -603,3 +603,5 @@ DICT.update({
 DICT.update({
     "Horst 3D ↗": "Horst 3D ↗", "Horst 3D": "Horst 3D", "Horst — Taió": "Horst — Taió", "Horst": "Horst",
 })
+
+DICT.update({'Quatro blocos 3D de detalhe — Bela Vista, Pechincha, Domínio norte e Domínio sul — com relevo real, empilhamento sedimentar, soleiras, diques, lineamentos, pontos de campo e poços, mais os cubos geológicos sobre o relevo do drone e os cubos de geofísica. O Horst fica em página própria.': 'Four 3D detail blocks — Bela Vista, Pechincha, North domain and South domain — with real relief, sedimentary stacking, sills, dikes, lineaments, field points and wells, plus the geological cubes over the drone relief and the geophysics cubes. The Horst is on its own page.'})
