@@ -63,11 +63,11 @@ HORST_SHP = BANCO / "dados_base" / "horst.shp"
 # duas paginas: o Zoom 3D so com recortes de detalhe; Dominio sul e Horst (escala regional) numa pagina propria, ligada ao 3D regional
 PAGINAS = {
     "detalhe": dict(chaves=["A", "B", "C"], out=OUT_HTML, titulo="Zoom 3D", h1="<b>Zoom 3D</b> — Taió · detalhe",
-                    extra='<div class="grupo"><label>Cubo (drone)</label><a href="cubos/cubo_belavista.html"><button type="button" title="Cubo geológico interpretado sobre o relevo do drone — Bela Vista">Bela Vista ↗</button></a>'
+                    extra='<div class="grupo c-link"><label>Cubos (drone)</label><a href="cubos/cubo_belavista.html"><button type="button" title="Cubo geológico interpretado sobre o relevo do drone — Bela Vista">Bela Vista ↗</button></a>'
                           '<a href="cubos/cubo_norte.html"><button type="button" title="Cubo geológico interpretado sobre o relevo do drone — Setor Norte (pedreira)">Setor Norte ↗</button></a></div>'
-                          '<div class="grupo"><a href="horst_3d_taio.html"><button type="button">Horst e Domínio sul ↗</button></a></div>'),
+                          '<div class="grupo c-link"><label>Outras páginas</label><a href="horst_3d_taio.html"><button type="button">Horst e Domínio sul ↗</button></a></div>'),
     "regional": dict(chaves=["D", "E"], out=OUT_REGIONAL, titulo="Horst e Domínio sul 3D", h1="<b>Horst e Domínio sul</b> — Taió",
-                     extra='<div class="grupo"><a href="zooms_3d_taio.html"><button type="button">Zoom 3D (detalhe) ↗</button></a></div>'),
+                     extra='<div class="grupo c-link"><label>Outras páginas</label><a href="zooms_3d_taio.html"><button type="button">Zoom 3D (detalhe) ↗</button></a></div>'),
 }
 N_GRADE_HORST = 320    # vertices por eixo maior (bloco de ~23 x 35 km)
 LARGURA_GRABEN = 3000.0   # largura (m) dos grabens subordinados de cada lado do horst (esquematico)
@@ -778,6 +778,7 @@ function montarCapsH(c, eixo, pos) {
 
 
 def escrever_pagina(figs, infos, chaves, out, titulo, h1, extra_barra=""):
+    UX_CORES = (Path(__file__).parent / "ux_cores.css").read_text(encoding="utf-8")
     ZP = {c_: ZOOMS[c_] for c_ in chaves}
     primeira = chaves[0]
     import base64
@@ -798,20 +799,23 @@ def escrever_pagina(figs, infos, chaves, out, titulo, h1, extra_barra=""):
  .grupo label {{ opacity:.7; text-transform:uppercase; font-size:10px; letter-spacing:.06em; }}
  button, select {{ background:var(--bg); color:var(--txt); border:1px solid var(--ac); border-radius:5px; padding:4px 9px; font:inherit; font-size:12px; cursor:pointer; }}
  button.ativo {{ background:var(--ac); color:var(--bg); }}
+ button, select {{ min-height:28px; min-width:28px; }} input[type=range] {{ height:28px; }}
+ {UX_CORES}
  #info {{ margin-left:auto; font-size:11px; opacity:.75; }}
  #logo {{ position:fixed; top:8px; right:12px; width:46px; height:46px; border-radius:50%; border:2px solid var(--ac); z-index:5; }}
  .plot {{ width:100%; display:none; }} .plot.ativo {{ display:block; }}
 </style></head><body>
 <img id="logo" src="data:image/png;base64,{logo}">
 <div id="barra"><h1>{h1}</h1>
- <div class="grupo"><label>Recorte</label>{abas}</div>
- <div class="grupo"><label>Textura</label><button class="tex ativo" data-t="tex_geologia">Geologia</button><button class="tex" data-t="tex_satelite">Satélite</button><button class="tex" data-t="tex_hipsometria">Hipsometria</button></div>
- <div class="grupo"><label>Exagero vertical</label><select id="exag"><option value="1">1×</option><option value="2">2×</option><option value="3" selected>3×</option><option value="5">5×</option><option value="8">8×</option></select></div>
- <div class="grupo"><label>Camadas</label><button class="cam ativo" data-m="campo">Pontos de campo</button><button class="cam ativo" data-m="geoq">Geoquímica (Alto/Baixo-Ti)</button><button class="cam ativo" data-m="pocos">Poços</button></div>
- <div class="grupo"><label>Estruturas</label><button class="cam ativo" data-m="est_falha">Falha CPRM</button><button class="cam ativo" data-m="est_fratura">Fratura CPRM</button><button class="cam ativo" data-m="est_campo">Falha de campo</button><button class="cam ativo" data-m="lin_pos">Lineam. (+)</button><button class="cam ativo" data-m="lin_neg">Lineam. (−)</button></div>
- <div class="grupo"><label>Corte</label><select id="ceixo"><option value="">Sem corte</option><option value="x">Leste–Oeste (X)</option><option value="y">Norte–Sul (Y)</option></select>
+ <div class="grupo c-fundo"><label>Recorte</label>{abas}</div>
+ <div class="grupo c-fundo"><label>Fundo</label><button class="tex ativo" data-t="tex_geologia">Geologia</button><button class="tex" data-t="tex_satelite">Satélite</button><button class="tex" data-t="tex_hipsometria">Hipsometria</button></div>
+ <div class="grupo c-fundo"><label>Exagero vertical</label><select id="exag"><option value="1">1×</option><option value="2">2×</option><option value="3" selected>3×</option><option value="5">5×</option><option value="8">8×</option></select></div>
+ <div class="grupo c-camadas"><label>Camadas</label><button class="cam ativo" data-m="campo">Pontos de campo</button><button class="cam ativo" data-m="geoq">Geoquímica (Alto/Baixo-Ti)</button><button class="cam ativo" data-m="pocos">Poços</button></div>
+ <div class="grupo c-camadas"><label>Estruturas</label><button class="cam ativo" data-m="est_falha">Falha CPRM</button><button class="cam ativo" data-m="est_fratura">Fratura CPRM</button><button class="cam ativo" data-m="est_campo">Falha de campo</button><button class="cam ativo" data-m="lin_pos">Lineam. (+)</button><button class="cam ativo" data-m="lin_neg">Lineam. (−)</button></div>
+ <div class="grupo c-camera"><label>Câmera</label><button class="cm" data-c="-1.25,-1.45,0.95">Oblíqua</button><button class="cm" data-c="0,-0.01,2.2">Planta</button><button class="cm" data-c="0,-2,0.25">Perfil O→L</button><button class="cm" data-c="-2,0,0.25">Perfil S→N</button></div>
+ <div class="grupo c-corte"><label>Corte</label><select id="ceixo"><option value="">Sem corte</option><option value="x">Leste–Oeste (X)</option><option value="y">Norte–Sul (Y)</option></select>
   <input type="range" id="cpos" min="5" max="95" value="50" style="width:130px"><button id="cinv">Inverter lado</button></div>
- <div class="grupo" id="g-horst" style="display:none"><label>Horst</label><input type="range" id="hT" min="0" max="100" value="0" style="width:150px"><span id="hTv" style="min-width:44px;text-align:right">0 m</span><button id="hAnim">Subir / descer</button><button class="cam ativo" data-m="plano_falha">Planos de falha</button><button class="cam ativo" data-m="linhas_horst">Traços</button><button class="cam ativo" data-m="rotulos_horst">Rótulos</button></div>
+ <div class="grupo c-tempo" id="g-horst" style="display:none"><label>Horst</label><input type="range" id="hT" min="0" max="100" value="0" style="width:150px"><span id="hTv" style="min-width:44px;text-align:right">0 m</span><button id="hAnim">Subir / descer</button><button class="cam ativo" data-m="plano_falha">Planos de falha</button><button class="cam ativo" data-m="linhas_horst">Traços</button><button class="cam ativo" data-m="rotulos_horst">Rótulos</button></div>
  {extra_barra}
  <div id="info"></div></div>
 {"".join(f'<div class="plot{" ativo" if i == 0 else ""}" id="plot-{c}"></div>' for i, c in enumerate(ZP))}
@@ -1006,6 +1010,8 @@ function mostrar(c) {{
   document.getElementById('info').textContent = i.nome + ' · ' + i.area_km2.toFixed(1) + ' km² · ' + i.n_pontos + ' pontos de campo · ' + i.n_geoq + ' amostras de geoquímica · ' + i.n_pocos + ' poços';
 }}
 document.querySelectorAll('.aba').forEach(function(b) {{ b.onclick = function() {{ mostrar(b.dataset.z); }}; }});
+document.querySelectorAll('.cm').forEach(function(b) {{ b.onclick = function() {{ var c = b.dataset.c.split(',').map(parseFloat);
+  Plotly.relayout(document.getElementById('plot-' + atual), {{'scene.camera.eye': {{x: c[0], y: c[1], z: c[2]}}, 'scene.camera.up': {{x: 0, y: 0, z: 1}}}}); }}; }});
 document.querySelectorAll('.tex').forEach(function(b) {{ b.onclick = function() {{
   textura = b.dataset.t; document.querySelectorAll('.tex').forEach(function(x) {{ x.classList.toggle('ativo', x === b); }}); aplicar(atual); }}; }});
 document.querySelectorAll('.cam').forEach(function(b) {{ b.onclick = function() {{

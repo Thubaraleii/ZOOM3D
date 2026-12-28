@@ -1,0 +1,16 @@
+/* Cor por tipo de funcao (matriz em 4_GIT_TPS/_ux; copiada para cada pagina que usa).
+   Uso: <div class="grupo c-camadas"><label>Camadas</label><button>...</button></div>
+   Preenchido = ligado (.ativo); so contorno = desligado ou acao de um clique.
+   Estas cores sao so de interface: nunca sao as cores das unidades geologicas (essas ficam na legenda e no modelo). */
+.c-camadas { --c:#19bbe6; }   /* liga e desliga o que aparece (camadas, estruturas, corpos) */
+.c-fundo   { --c:#9b8cff; }   /* escolhe um (textura/mapa base) e aparencia (exagero, tema) */
+.c-camera  { --c:#7fa6c9; }   /* vistas prontas e giro: um clique */
+.c-corte   { --c:#ff6fa8; }   /* cortes e secoes */
+.c-tempo   { --c:#ffb454; }   /* animacao, etapas, velocidade */
+.c-analise { --c:#e3eaf2; }   /* paineis de analise (rosetas, estatisticas) */
+.c-link    { --c:#8fa3b8; }   /* leva para outra pagina */
+.grupo[class*="c-"] > label::before { content:''; display:inline-block; width:8px; height:8px; border-radius:2px; background:var(--c); margin-right:5px; vertical-align:baseline; opacity:1; }
+.grupo[class*="c-"] > label { opacity:.85; }
+.grupo[class*="c-"] button, .grupo[class*="c-"] select { background:transparent; color:var(--c); border:1.5px solid var(--c); }
+.grupo[class*="c-"] button.ativo { background:var(--c); color:#04121f; font-weight:600; }
+.grupo.c-link button { border-style:dashed; }
