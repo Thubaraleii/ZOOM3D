@@ -56,11 +56,17 @@ JS = r"""
   function ehCanvas(g) { return !!g && g.tagName === 'CANVAS'; }
 
   // ---- legenda em HTML (telas three.js): a caixa #legenda como esta na tela, redesenhada como imagem (SVG com o HTML dentro)
-  function legendaDom() {
-    var e = document.getElementById('legenda');
-    if (!e || e.hidden) return null;
+  function visivel(e) {
+    if (!e || e.hidden) return false;
     var r = e.getBoundingClientRect(), cs = getComputedStyle(e);
-    return (cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 40 && r.height > 20) ? e : null;
+    return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 40 && r.height > 20;
+  }
+  function legendaDom() {       // lista de elementos que entram na coluna da legenda, ou null
+    var e = document.getElementById('legenda');
+    if (visivel(e)) return [e];
+    var p = document.getElementById('painel');      // cubos de drone: avisos, legenda e fontes ficam no painel lateral
+    if (p && visivel(p.querySelector('.leg'))) return Array.prototype.filter.call(p.querySelectorAll('.aviso, .leg, .nota'), visivel);
+    return null;
   }
   function clonarComEstilo(o) {
     if (o.nodeType === 3) return o.cloneNode(false);
@@ -75,11 +81,15 @@ JS = r"""
     Array.prototype.forEach.call(o.childNodes, function (f) { var k2 = clonarComEstilo(f); if (k2) c.appendChild(k2); });
     return c;
   }
-  async function legendaComoImagem(el, esc) {
-    var r = el.getBoundingClientRect(), W = Math.ceil(r.width), H = Math.ceil(Math.max(r.height, el.scrollHeight));
-    var c = clonarComEstilo(el);
-    c.style.cssText += ';position:static;left:auto;right:auto;top:auto;bottom:auto;margin:0;width:' + W + 'px;height:auto;max-height:none;overflow:visible;box-sizing:border-box;';
-    var xml = new XMLSerializer().serializeToString(c);
+  async function legendaComoImagem(els, esc) {
+    var W = Math.ceil(Math.max.apply(null, els.map(function (e) { return e.getBoundingClientRect().width; }))), H = 0, GAP = 8;
+    var caixa = document.createElement('div'); caixa.setAttribute('style', 'width:' + W + 'px;');
+    els.forEach(function (el, k) {
+      var c = clonarComEstilo(el);
+      c.style.cssText += ';position:static;left:auto;right:auto;top:auto;bottom:auto;margin:0 0 ' + (k < els.length - 1 ? GAP : 0) + 'px 0;width:' + W + 'px;height:auto;max-height:none;overflow:visible;box-sizing:border-box;';
+      caixa.appendChild(c); H += Math.ceil(Math.max(el.getBoundingClientRect().height, el.scrollHeight)) + (k < els.length - 1 ? GAP : 0);
+    });
+    var xml = new XMLSerializer().serializeToString(caixa);
     var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + Math.round(W * esc) + '" height="' + Math.round(H * esc) + '" viewBox="0 0 ' + W + ' ' + H + '"><foreignObject x="0" y="0" width="' + W + '" height="' + H + '">' + xml + '</foreignObject></svg>';
     var img = await carregar('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
     return { img: img, w: W, h: H };
