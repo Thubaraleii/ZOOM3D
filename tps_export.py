@@ -15,6 +15,10 @@ import re
 from pathlib import Path
 
 INI, FIM = "<!--tps-export-->", "<!--/tps-export-->"
+INI_H, FIM_H = "<!--tps-export-head-->", "<!--/tps-export-head-->"
+HEAD_JS = ("(function(){var g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,a){"
+           "if(t==='webgl'||t==='webgl2'||t==='experimental-webgl'){a=Object.assign({},a,{preserveDrawingBuffer:true});}"
+           "return g.call(this,t,a);};})();")
 
 JS = r"""
 (function () {
@@ -23,9 +27,9 @@ JS = r"""
   var AUTOR = 'Afonso Henrique de Jesus';
   var TXT = {
     pt: { botao: 'Exportar', menu: 'Exportar figura', f2: 'PNG com legenda', f2d: 'tamanho da tela × 2', f4: 'PNG com legenda — publicação', f4d: 'tamanho da tela × 4 (limite 9000 px)',
-          so: 'PNG só da cena', sod: 'sem legenda, × 2', gerando: 'Gerando a figura…', erro: 'Não foi possível gerar a figura.', legenda: 'Legenda', sem: 'Sem itens de legenda ligados.', credito: 'Taió Plumbing System · ' },
+          so: 'PNG só da cena', sod: 'sem legenda, × 2', sodc: 'sem legenda, tamanho da tela', gerando: 'Gerando a figura…', erro: 'Não foi possível gerar a figura.', legenda: 'Legenda', sem: 'Sem itens de legenda ligados.', credito: 'Taió Plumbing System · ' },
     en: { botao: 'Export', menu: 'Export figure', f2: 'PNG with legend', f2d: 'screen size × 2', f4: 'PNG with legend — publication', f4d: 'screen size × 4 (9000 px cap)',
-          so: 'Scene-only PNG', sod: 'no legend, × 2', gerando: 'Building the figure…', erro: 'Could not build the figure.', legenda: 'Legend', sem: 'No legend items switched on.', credito: 'Taió Plumbing System · ' }
+          so: 'Scene-only PNG', sod: 'no legend, × 2', sodc: 'no legend, screen size', gerando: 'Building the figure…', erro: 'Could not build the figure.', legenda: 'Legend', sem: 'No legend items switched on.', credito: 'Taió Plumbing System · ' }
   };
   function idioma() { try { return (/[?&]lang=en/.test(location.search) || localStorage.getItem('tps_lang') === 'en') ? 'en' : 'pt'; } catch (e) { return 'pt'; } }
   function t(k) { return TXT[idioma()][k]; }
@@ -38,8 +42,18 @@ JS = r"""
       var cs = getComputedStyle(g); if (cs.display === 'none' || cs.visibility === 'hidden') return;
       var a = r.width * r.height; if (a > area) { area = a; melhor = g; }
     });
-    return melhor && area >= 0.35 * innerWidth * innerHeight ? melhor : null;
+    if (melhor && area >= 0.35 * innerWidth * innerHeight) return melhor;
+    // telas sem Plotly (three.js, globo 2D do GeoWorld): a maior <canvas> visivel que ocupe pelo menos 35% da janela
+    var cv = null, a2 = 0;
+    document.querySelectorAll('canvas').forEach(function (c) {
+      if (c.closest('.js-plotly-plot')) return;
+      var r = c.getBoundingClientRect(); if (r.width < 200 || r.height < 150) return;
+      var cs = getComputedStyle(c); if (cs.display === 'none' || cs.visibility === 'hidden') return;
+      var a = r.width * r.height; if (a > a2) { a2 = a; cv = c; }
+    });
+    return cv && a2 >= 0.35 * innerWidth * innerHeight ? cv : null;
   }
+  function ehCanvas(g) { return !!g && g.tagName === 'CANVAS'; }
 
   // ---- legenda, como esta na tela agora: [{nome, cor, forma: area|linha|ponto}]
   function corValida(c) { return c && c !== 'none' && c !== 'transparent' && c !== 'rgba(0, 0, 0, 0)' ? c : null; }
@@ -107,6 +121,11 @@ JS = r"""
 
   async function gerar(esc, comLegenda) {
     var gd = alvo(); if (!gd) throw new Error('sem cena');
+    if (ehCanvas(gd)) {      // three.js / 2D: o quadro como esta na tela (o contexto WebGL guarda o ultimo desenho), sobre o fundo da pagina
+      var o = document.createElement('canvas'); o.width = gd.width; o.height = gd.height;
+      var cx = o.getContext('2d'); cx.fillStyle = getComputedStyle(document.body).backgroundColor || '#071729'; cx.fillRect(0, 0, o.width, o.height);
+      cx.drawImage(gd, 0, 0); return o;
+    }
     var w = gd.clientWidth, h = gd.clientHeight;
     esc = Math.min(esc, 9000 / Math.max(w, h));
     var itens = comLegenda ? lerLegenda(gd) : [];
@@ -196,7 +215,9 @@ JS = r"""
     if (menu) { fecharMenu(); return; }
     menu = document.createElement('div'); menu.id = 'tps-exp-menu'; menu.className = 'noi18n'; menu.setAttribute('role', 'menu');
     var tt = document.createElement('div'); tt.className = 't'; tt.textContent = t('menu'); menu.appendChild(tt);
-    [['f2', 'f2d', 2, true, ''], ['f4', 'f4d', 4, true, '_4x'], ['so', 'sod', 2, false, '_cena']].forEach(function (o) {
+    var itensMenu = ehCanvas(alvo()) ? [['so', 'sodc', 1, false, '_cena']]
+      : [['f2', 'f2d', 2, true, ''], ['f4', 'f4d', 4, true, '_4x'], ['so', 'sod', 2, false, '_cena']];
+    itensMenu.forEach(function (o) {
       var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem');
       b.appendChild(document.createTextNode(t(o[0]))); var s = document.createElement('small'); s.textContent = t(o[1]); b.appendChild(s);
       b.onclick = function () { executar(o[2], o[3], o[4]); }; menu.appendChild(b);
@@ -237,9 +258,17 @@ def injetar(caminho, acc="#13BBE6"):
     p = Path(caminho)
     t = p.read_text(encoding="utf-8")
     t = re.sub(re.escape(INI) + r".*?" + re.escape(FIM), "", t, flags=re.S)
-    if not any(m in t for m in ("Plotly.newPlot", "Plotly.react", "plotly-graph-div")):   # tela sem Plotly (hub, Plumbing System em three.js, mapa Leaflet): nada a exportar por aqui
+    t = re.sub(re.escape(INI_H) + r".*?" + re.escape(FIM_H), "", t, flags=re.S)
+    plotly = any(m in t for m in ("Plotly.newPlot", "Plotly.react", "plotly-graph-div"))
+    canvas = (not plotly) and ("WebGLRenderer" in t or '<canvas id="mapa"' in t)
+    if not (plotly or canvas):   # hub, mapa Leaflet: nada a exportar por aqui
         p.write_text(t, encoding="utf-8")
         return p
+    if canvas and "WebGLRenderer" in t and not re.search(r"preserveDrawingBuffer\s*:\s*true", t):
+        # three.js apaga o quadro depois de mostrar; sem isto o PNG sairia em branco. Roda antes de qualquer outro script.
+        h = t.find("<head>")
+        if h >= 0:
+            h += len("<head>"); t = t[:h] + INI_H + "<script>" + HEAD_JS + "</script>" + FIM_H + t[h:]
     k = t.rfind("</body>")
     bloco = _bloco(acc)
     t = (t[:k] + bloco + t[k:]) if k >= 0 else t + bloco
