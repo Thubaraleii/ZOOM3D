@@ -56,10 +56,13 @@ JS = r"""
   function ehCanvas(g) { return !!g && g.tagName === 'CANVAS'; }
 
   // ---- legenda em HTML (telas three.js): a caixa #legenda como esta na tela, redesenhada como imagem (SVG com o HTML dentro)
-  function visivel(e) {
+  function visivel(e, hmin) {
     if (!e || e.hidden) return false;
     var r = e.getBoundingClientRect(), cs = getComputedStyle(e);
-    return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 40 && r.height > 20;
+    return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 40 && r.height > (hmin || 20);
+  }
+  function notasDom() {         // notas e linha de informacao que estao na tela (ex.: aviso do Tilt regional): entram na figura
+    return Array.prototype.filter.call(document.querySelectorAll('[id^="nota"], #info'), function (e) { return visivel(e, 8) && !e.closest('#legenda'); });
   }
   function legendaDom() {       // lista de elementos que entram na coluna da legenda, ou null
     var e = document.getElementById('legenda');
@@ -68,12 +71,17 @@ JS = r"""
     if (p && visivel(p.querySelector('.leg'))) return Array.prototype.filter.call(p.querySelectorAll('.aviso, .leg, .nota'), visivel);
     return null;
   }
+  var FLUIDO = false;      // true: nao copia largura/altura calculadas dos blocos, para a caixa poder ser refeita noutra largura
   function clonarComEstilo(o) {
     if (o.nodeType === 3) return o.cloneNode(false);
     if (o.nodeType !== 1) return null;
     var cs = getComputedStyle(o); if (cs.display === 'none') return null;
     var c = o.cloneNode(false), st = '';
-    for (var i = 0; i < cs.length; i++) st += cs[i] + ':' + cs.getPropertyValue(cs[i]) + ';';
+    var bloco = FLUIDO && /^(block|flex|grid|list-item|table)/.test(cs.display) && o.tagName !== 'IMG';
+    for (var i = 0; i < cs.length; i++) {
+      if (bloco && /^(width|height|inline-size|block-size|min-width|min-height|max-width|max-height|perspective-origin|transform-origin)$/.test(cs[i])) continue;
+      st += cs[i] + ':' + cs.getPropertyValue(cs[i]) + ';';
+    }
     c.setAttribute('style', st); c.removeAttribute('class'); c.removeAttribute('id'); c.removeAttribute('hidden');
     if (o.tagName === 'IMG') {
       try { var k = document.createElement('canvas'); k.width = o.naturalWidth; k.height = o.naturalHeight; k.getContext('2d').drawImage(o, 0, 0); c.setAttribute('src', k.toDataURL('image/png')); } catch (e) { }
@@ -81,14 +89,19 @@ JS = r"""
     Array.prototype.forEach.call(o.childNodes, function (f) { var k2 = clonarComEstilo(f); if (k2) c.appendChild(k2); });
     return c;
   }
-  async function legendaComoImagem(els, esc) {
-    var W = Math.ceil(Math.max.apply(null, els.map(function (e) { return e.getBoundingClientRect().width; }))), H = 0, GAP = 8;
+  async function legendaComoImagem(els, esc, wFix) {
+    var W = wFix || Math.ceil(Math.max.apply(null, els.map(function (e) { return e.getBoundingClientRect().width; }))), H = 0, GAP = 8;
+    FLUIDO = !!wFix;
     var caixa = document.createElement('div'); caixa.setAttribute('style', 'width:' + W + 'px;');
     els.forEach(function (el, k) {
       var c = clonarComEstilo(el);
       c.style.cssText += ';position:static;left:auto;right:auto;top:auto;bottom:auto;margin:0 0 ' + (k < els.length - 1 ? GAP : 0) + 'px 0;width:' + W + 'px;height:auto;max-height:none;overflow:visible;box-sizing:border-box;';
-      caixa.appendChild(c); H += Math.ceil(Math.max(el.getBoundingClientRect().height, el.scrollHeight)) + (k < els.length - 1 ? GAP : 0);
+      caixa.appendChild(c);
     });
+    FLUIDO = false;
+    caixa.style.cssText = 'position:absolute;left:-99999px;top:0;visibility:hidden;width:' + W + 'px;';     // mede a altura do clone, ja na largura final
+    document.body.appendChild(caixa); H = Math.ceil(caixa.getBoundingClientRect().height); caixa.remove();
+    caixa.setAttribute('style', 'width:' + W + 'px;');
     var xml = new XMLSerializer().serializeToString(caixa);
     var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + Math.round(W * esc) + '" height="' + Math.round(H * esc) + '" viewBox="0 0 ' + W + ' ' + H + '"><foreignObject x="0" y="0" width="' + W + '" height="' + H + '">' + xml + '</foreignObject></svg>';
     var img = await carregar('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
@@ -104,7 +117,7 @@ JS = r"""
     var titulo = (document.title || '').replace(/\s+/g, ' ').trim();
     medida.font = '700 ' + 15 * u + 'px system-ui, Segoe UI, Arial, sans-serif';
     var linhasTit = quebrar(medida, titulo, util);
-    var altCorpo = M + linhasTit.length * 19 * u + 22 * u + li.h, altRodape = 62 * u;
+    var altCorpo = M + linhasTit.length * 19 * u + 38 * u + li.h, altRodape = 62 * u;
     var cv = document.createElement('canvas'); cv.width = o.width + Math.round(LARG); cv.height = Math.max(o.height, Math.ceil(altCorpo + altRodape));
     var ctx = cv.getContext('2d'); ctx.fillStyle = fundo; ctx.fillRect(0, 0, cv.width, cv.height);
     ctx.drawImage(o, 0, 0);
@@ -212,7 +225,9 @@ JS = r"""
     var linhasTit = quebrar(medida, titulo, util);
     medida.font = '400 ' + 13 * u + 'px system-ui, Segoe UI, Arial, sans-serif';
     var blocos = itens.map(function (it) { return quebrar(medida, it.nome, util - 24 * u); });
-    var altCorpo = M + linhasTit.length * 19 * u + 14 * u + 22 * u + (itens.length ? blocos.reduce(function (s, l) { return s + l.length * 17 * u + 7 * u; }, 0) : 20 * u);
+    var niNotas = null, notas = notasDom();
+    if (notas.length) { try { niNotas = await legendaComoImagem(notas, u, Math.round(util / u)); } catch (e) { niNotas = null; } }
+    var altCorpo = M + linhasTit.length * 19 * u + 14 * u + 40 * u + (niNotas ? niNotas.h * u + 20 * u : 0) + (itens.length ? blocos.reduce(function (s, l) { return s + l.length * 17 * u + 7 * u; }, 0) : 20 * u);
     var altRodape = 62 * u;
     var altura = Math.max(img.height, Math.ceil(altCorpo + altRodape));
     var cv = document.createElement('canvas'); cv.width = img.width + Math.round(LARG); cv.height = altura;
@@ -234,6 +249,7 @@ JS = r"""
       ctx.fillStyle = tinta; blocos[k].forEach(function (l, j) { if (j) y += 17 * u; ctx.fillText(l, x0 + 24 * u, y); });
       y += 7 * u;
     });
+    if (niNotas) { y += 6 * u; ctx.strokeStyle = regua; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + util, y); ctx.stroke(); y += 12 * u; ctx.drawImage(niNotas.img, x0, y, niNotas.w * u, niNotas.h * u); y += niNotas.h * u; }
     var yr = cv.height - M - 30 * u;
     ctx.strokeStyle = regua; ctx.beginPath(); ctx.moveTo(x0, yr - 12 * u); ctx.lineTo(x0 + util, yr - 12 * u); ctx.stroke();
     ctx.font = '400 ' + 11 * u + 'px system-ui, Segoe UI, Arial, sans-serif'; ctx.fillStyle = suave;
