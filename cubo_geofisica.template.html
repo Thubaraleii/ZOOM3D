@@ -71,7 +71,7 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(40, 1, 1, 100000);
 camera.up.set(0, 0, 1);
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true;
+controls.enableDamping = false;   // sem inercia: a pagina so renderiza quando algo muda (nao ha laco de animacao); com inercia o arrastar andava so uma fracao
 
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const Z = new Float32Array(b64(D.z).buffer);

@@ -969,9 +969,11 @@ function aplicarCorte(c) {{
   if (!CORTE.eixo) {{ recortar(gd, ESTZ[c], it, corpoCor, '', 0, true); Plotly.restyle(gd, {{visible: false}}, caps); return; }}
   var eixo = CORTE.eixo, a0 = eixo === 'x' ? d.x0 : d.y0, a1 = eixo === 'x' ? d.x1 : d.y1, pos = a0 + CORTE.frac * (a1 - a0);
   recortar(gd, ESTZ[c], it, corpoCor, eixo, pos, !CORTE.inv);
-  (d.hz ? montarCapsH : montarCaps)(c, eixo, pos).forEach(function(m, u) {{
-    Plotly.restyle(gd, {{x: [m.x], y: [m.y], z: [m.z], i: [m.i], j: [m.j], k: [m.k], visible: true}}, [caps[u]]);
-  }});
+  // as tampas (uma por camada) vao numa chamada so: um redesenho do 3D por acao, nao um por camada
+  var ms = (d.hz ? montarCapsH : montarCaps)(c, eixo, pos), idxc = [];
+  ms.forEach(function(m, u) {{ idxc.push(caps[u]); }});
+  if (ms.length) Plotly.restyle(gd, {{x: ms.map(function(m) {{ return m.x; }}), y: ms.map(function(m) {{ return m.y; }}), z: ms.map(function(m) {{ return m.z; }}),
+    i: ms.map(function(m) {{ return m.i; }}), j: ms.map(function(m) {{ return m.j; }}), k: ms.map(function(m) {{ return m.k; }}), visible: ms.map(function() {{ return true; }})}}, idxc);
 }}
 var CORES = {{}}, ARZ0 = {{}};
 function coresTerreno(c, tipo) {{
