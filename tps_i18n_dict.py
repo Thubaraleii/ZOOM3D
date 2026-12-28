@@ -648,3 +648,20 @@ RX.append([r"^Origem \(NW\): E (\d+) · N (\d+) · (.+)\. Soleira com espessura 
            "Origin (NW): E $1 · N $2 · $3. Sill of constant thickness; the dike to the north was not digitised."])
 
 DICT.update({"8× (padrão)": "8× (default)"})
+
+# --- Hub: identidade visual na abertura e identidade dos botoes ---
+DICT.update({
+    "Tempo": "Time",
+    "Identidade visual ↓": "Visual identity ↓",
+    "Identidade dos botões": "Button identity",
+    "liga e desliga o que aparece": "switches what is shown on and off",
+    "textura, mapa-base, exagero e tema": "texture, base map, exaggeration and theme",
+    "vistas prontas e giro": "ready-made views and rotation",
+    "cortes, seções e posição": "cuts, sections and position",
+    "etapas, animação e velocidade": "stages, animation and speed",
+    "painéis, legenda e exportar": "panels, legend and export",
+    "leva a outra tela (contorno tracejado)": "opens another page (dashed outline)",
+    "A cor do botão diz a função, não o conteúdo: preenchido = ligado; só contorno = desligado. Os mesmos grupos e cores aparecem em todas as telas, nos temas escuro e claro.":
+        "The button colour tells the function, not the content: filled = on; outline only = off. The same groups and colours appear on every page, in both the dark and light themes.",
+})
+
