@@ -573,3 +573,10 @@ DICT.update({
 for _pt, _en in (("Central", "Central"), ("Norte", "North"), ("Sul", "South")):
     RX.append([r"^" + _pt + r" · (\d+) × (\d+) m · relevo de (\d+) a (\d+) m · grade do relevo de (\d+) m \(o relevo do modelo é mais grosseiro que os mapas de geofísica\)\. Fonte dos mapas: arquivos em Geofisica_Organizada; origem e processamento a confirmar\.$",
                "", _en + " · $1 × $2 m · terrain from $3 to $4 m · terrain grid of $5 m (the model terrain is coarser than the geophysics maps). Map source: files in Geofisica_Organizada; origin and processing to be confirmed."])
+
+# --- Panorama 3D: geofisica regional (Tilt) ---
+DICT.update({
+    "Geofísica regional (Tilt)": "Regional geophysics (Tilt)",
+    "Geofísica regional: Tilt da magnetometria aérea (AGG) em cores do próprio mapa, sem barra de cores nem valores; cobre só parte da área (≈ 112 × 126 km); a superfície tem passo de 350 m e o mapa original ~78 m. Origem e processamento: a confirmar. Some quando a seção dos poços está aberta.":
+        "Regional geophysics: Tilt of the airborne magnetometry (AGG) in the map's own colours, with no colour bar or values; it covers only part of the area (≈ 112 × 126 km); the surface has a 350 m step and the original map ~78 m. Origin and processing: to be confirmed. It disappears while the well section is open.",
+})
