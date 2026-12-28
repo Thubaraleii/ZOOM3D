@@ -505,8 +505,8 @@ DICT.update({
 
 DICT.update({
     "Panorama 3D do norte de Santa Catarina (Alto Vale, Serra, Itajaí e plataforma), com relevo e batimetria, lineamentos, poços ANP/SAG e a área de Taió — base para a reconstrução cinemática do Gondwana. Com o bloco da Bacia do Paraná (camadas dos poços ANP de SC) e a seção dos poços.": "3D panorama of northern Santa Catarina (Alto Vale, Serra, Itajaí and shelf), with relief and bathymetry, lineaments, ANP/SAG wells and the Taió area — basis for the kinematic reconstruction of Gondwana. With the Paraná Basin block (layers from the ANP wells of Santa Catarina) and the well section.",
-    "Modelo fotorealista do sistema intrusivo com dois grupos de magma (Alto-Ti e Baixo-Ti): topo com a cobertura geológica mapeada e, em profundidade, um modelo esquemático e interpretativo dos condutos (texturas geradas por IA, ilustrativas). A ordem de corte é uma hipótese de trabalho.": "Photorealistic model of the intrusive system with two magma groups (High-Ti and Low-Ti): mapped geological cover on top and, at depth, a schematic and interpretive model of the conduits (AI-generated textures, illustrative). The cutting order is a working hypothesis.",
-    "Paleomapa animado de onde estava Taió de 300 Ma até hoje, a partir de um modelo global de placas, com a correlação exploratória Paraná–Etendeka e o Modelo Evolutivo da região.": "Animated palaeomap of where Taió was from 300 Ma to today, from a global plate model, with the exploratory Paraná–Etendeka correlation and the Evolutionary Model of the region.",
+    "Modelo fotorealista do sistema intrusivo com dois grupos de magma (Alto-Ti e Baixo-Ti): topo com a cobertura geológica mapeada e, em profundidade, um modelo esquemático e interpretativo dos condutos (texturas geradas por IA, ilustrativas). A ordem de corte é uma hipótese de trabalho. Leva ao Modelo Evolutivo (animação da colocação das intrusivas).": "Photorealistic model of the intrusive system with two magma groups (High-Ti and Low-Ti): mapped geological cover on top and, at depth, a schematic and interpretive model of the conduits (AI-generated textures, illustrative). The cutting order is a working hypothesis. Leads to the Evolutionary Model (animation of the intrusion emplacement).",
+    "Paleomapa animado de onde estava Taió de 300 Ma até hoje, a partir de um modelo global de placas, com a correlação exploratória Paraná–Etendeka.": "Animated palaeomap of where Taió was from 300 Ma to today, from a global plate model, with the exploratory Paraná–Etendeka correlation.",
     "Modelo Evolutivo ↗": "Evolutionary Model ↗",
     "Seção regional ↗": "Regional section ↗",
     "Seção regional: esquema da Bacia do Paraná e poços ANP de Santa Catarina": "Regional section: Paraná Basin sketch and ANP wells from Santa Catarina",
@@ -530,4 +530,8 @@ DICT.update({
     "3D regional ↗": "Regional 3D ↗",
     "3D regional: relevo, poços e o bloco da Bacia do Paraná (botão Abrir seção dos poços)": "Regional 3D: relief, wells and the Paraná Basin block (Open the well section button)",
     "Com o bloco da Bacia do Paraná (camadas dos poços ANP de SC) e a seção dos poços.": "With the Paraná Basin block (layers from the ANP wells of SC) and the well section.",
+})
+
+DICT.update({
+    "Animação da colocação das intrusivas (hipótese de trabalho)": "Animation of the intrusion emplacement (working hypothesis)",
 })
