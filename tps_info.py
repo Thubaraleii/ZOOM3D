@@ -75,7 +75,7 @@ PERFIS = {
 }
 
 ARQUIVOS = [("plumbing_system", "bloco"), ("reconstrucao_regional", "paleo"), ("evolutivo", "evolutivo"), ("webmap", "webmap"), ("dashboard", "dashboard"), ("secao", "secao"), ("viewer_3d", "modelo3d"),
-            ("zooms_3d", "zoom"), ("regional_furos", "furos"), ("panorama", "panorama"), ("index", "hub")]
+            ("zooms_3d", "zoom"), ("panorama", "panorama"), ("index", "hub")]
 
 TERMOS = {
     "pt": [

@@ -26,6 +26,20 @@ AQUI = Path(__file__).parent
 MESTRADO = AQUI.parent.parent
 sys.path.insert(0, str(MESTRADO / "4_GIT_TPS" / "mod3d"))
 import gerar_visualizador_3d as v  # noqa: E402  (constantes, paleta e construtores de solido do modelo 3D)
+import modelo_camadas as MC  # noqa: E402  (mesmo modelo de contatos da Secao 2D livre e do Modelo 3D)
+
+
+def contatos_do_modelo(gx, gy, gz, lito, elevacao, bbox, rej):
+    """Contatos 0..5 pelo modelo de camadas (espessura variavel + falhas CPRM com rejeito HIPOTETICO `rej`) e a base das soleiras
+    como lamina paralela ao acamamento (plano + cota minima do relevo no poligono - deslocamento; nunca abaixo do topo do Irati)."""
+    c = MC.contatos_grade(gx, gy, gz, dados=v.DADOS_MC, rej=rej, faltas=v.FALTAS_MC)
+    des = MC.deslocamento(gx, gy, v.DADOS_MC, rej, faltas=v.FALTAS_MC)
+    caixa = box(*bbox)
+    geoms = [g for r in v.itx.ROTULOS if v.itx.GRUPO_ROTULO[r] == "Soleira" for g in lito.loc[lito["formacao"] == r, "geometry"]
+             if not g.is_empty and g.intersects(caixa)]
+    base = MC.base_soleira_pontos(gx, gy, geoms, elevacao, c[2], des, v.ESPESSURA_MINIMA_SILL, gz)
+    return c, base
+
 
 BANCO = MESTRADO / "2_Banco_de_Dados"
 PONTOS_GPKG = v.PONTOS_CAMPO_GPKG
@@ -238,14 +252,12 @@ def montar_zoom(chave, cfg, xyz, elevacao, lito, sat, sat_bbox, lineas, pontos, 
                                     lighting=dict(ambient=0.9, diffuse=0.3, specular=0.0)))
 
     # --- empilhamento (paredes do bloco) ---
-    tilt = v.Z_REF_TILT + v.TREND_A * (gx - v.TREND_X0) + v.TREND_B * (gy - v.TREND_Y0)
-    contatos = [gz if m == 0 else np.minimum(tilt - v.PROFUNDIDADE_CAMADAS[m], gz) for m in range(len(v.PROFUNDIDADE_CAMADAS))]
+    contatos, base_sill_g = contatos_do_modelo(gx, gy, gz, lito, elevacao, bbox, v.REJEITO_3D)
     contatos_orig = [c.copy() for c in contatos]  # sem o "erase": usados no chao do bloco e nas faces de corte
     # "erase": dentro da soleira as camadas acima da base do corpo somem (a soleira ocupa terreno -> base);
     # dentro do dique as camadas somem por completo (o dique atravessa todo o pacote).
     m_sill = np.isin(form, IDX_SOLEIRA).reshape(gz.shape)
     m_dique = np.isin(form, IDX_DIQUE).reshape(gz.shape)
-    base_sill_g = np.minimum(contatos[2], gz - v.ESPESSURA_MINIMA_SILL)   # base = topo da Irati
     contatos = [np.where(m_dique, gz, np.where(m_sill, np.minimum(c, base_sill_g), c)) for c in contatos]
     for k, nome in enumerate(v.NOMES_CAMADAS):
         ri = np.unique(np.append(np.arange(0, ny, 3), ny - 1)); ci = np.unique(np.append(np.arange(0, nx, 3), nx - 1))
@@ -470,12 +482,11 @@ def montar_horst(chave, cfg, xyz, elevacao, lito, sat, sat_bbox, lineas, pontos,
                           lighting=dict(ambient=0.9, diffuse=0.3, specular=0.0)), np.concatenate(zz_))
 
     # ---------------- empilhamento: paredes zonadas ----------------
-    tilt = v.Z_REF_TILT + v.TREND_A * (gx - v.TREND_X0) + v.TREND_B * (gy - v.TREND_Y0)
-    contatos = [gz if m == 0 else np.minimum(tilt - v.PROFUNDIDADE_CAMADAS[m], gz) for m in range(len(v.PROFUNDIDADE_CAMADAS))]
+    # aba E (horst): o horst ja desloca por zonas rigidas no navegador; so a espessura variavel entra (rejeito 0), p/ nao contar a falha duas vezes
+    contatos, base_sill_g = contatos_do_modelo(gx, gy, gz, lito, elevacao, bbox, 0)
     contatos_orig = [c.copy() for c in contatos]
     m_sill = np.isin(form, IDX_SOLEIRA).reshape(gz.shape)
     m_dique = np.isin(form, IDX_DIQUE).reshape(gz.shape)
-    base_sill_g = np.minimum(contatos[2], gz - v.ESPESSURA_MINIMA_SILL)   # base = topo da Irati
     contatos = [np.where(m_dique, gz, np.where(m_sill, np.minimum(c, base_sill_g), c)) for c in contatos]
     fcon = [grade_fn(gx, gy, c) for c in contatos]
     fcon_orig = [grade_fn(gx, gy, c) for c in contatos_orig]
@@ -801,8 +812,6 @@ def escrever_pagina(figs, infos, chaves, out, titulo, h1, extra_barra=""):
  <div class="grupo"><label>Corte</label><select id="ceixo"><option value="">Sem corte</option><option value="x">Leste–Oeste (X)</option><option value="y">Norte–Sul (Y)</option></select>
   <input type="range" id="cpos" min="5" max="95" value="50" style="width:130px"><button id="cinv">Inverter lado</button></div>
  <div class="grupo" id="g-horst" style="display:none"><label>Horst</label><input type="range" id="hT" min="0" max="100" value="0" style="width:150px"><span id="hTv" style="min-width:44px;text-align:right">0 m</span><button id="hAnim">Subir / descer</button><button class="cam ativo" data-m="plano_falha">Planos de falha</button><button class="cam ativo" data-m="linhas_horst">Traços</button><button class="cam ativo" data-m="rotulos_horst">Rótulos</button></div>
- <div class="grupo"><a href="https://tplumbingsystem.github.io/TPS_MOD3D/modelo_plumbing_system.html"><button type="button">Plumbing System 3D ↗</button></a></div>
- <div class="grupo"><a href="https://thubaraleii.github.io/paleo_evolution/modelo_evolutivo.html"><button type="button">Modelo Evolutivo ↗</button></a></div>
  {extra_barra}
  <div id="info"></div></div>
 {"".join(f'<div class="plot{" ativo" if i == 0 else ""}" id="plot-{c}"></div>' for i, c in enumerate(ZP))}

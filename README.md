@@ -7,7 +7,6 @@
 Cinco modelos 3D de detalhe (Plotly, HTML autônomo) do sistema intrusivo de Taió, cada um como **bloco sólido** com relevo,
 empilhamento sedimentar, soleiras e diques em volume, e ferramenta de corte.
 
-O repositório inclui também a página **Recorte regional (furos)** (ver abaixo), acessada pelo [3D regional (panorama)](https://thubaraleii.github.io/PANORAMA/panorama_3d_taio.html).
 
 ## Recortes
 
@@ -47,16 +46,6 @@ Bloco de todo o domínio de Taió (≈ 23 × 35 km) com o **horst** definido em 
 - Soleira e dique apagam o sedimentar: as camadas acima da base do corpo não existem dentro do polígono, de modo que não há superfícies sobrepostas.
 - Chão do bloco na base do empilhamento (854 m de profundidade cumulativa no modelo).
 
-## Recorte regional (furos) — `regional_furos_3d.html`
-
-Bloco regional que cobre o raio dos **10 poços ANP mais próximos de Taió** e os poços do SAG; as dimensões do bloco e o raio são calculados na geração a partir da distância do décimo poço.
-
-- Relevo (AWS Terrain Tiles) em hipsometria ou geologia SC (CPRM); falhas, fraturas, diques e lineamentos; área de estudo e círculo do raio dos poços.
-- Poços como hastes da boca ao fundo (profundidade total) e tabela lateral com distância, profundidade e cota do fundo.
-- **Superfícies das unidades** indicativas, obtidas por extrapolação do modelo regional de Taió. A tabela de poços da ANP **não contém topos de formação nem litologia**, por isso o ajuste das superfícies usa os topos de uma compilação de poços ANP/CPRM (ver *Calibração*).
-- Intervalos de **soleiras** (topo e base) e **topos de unidade** nos poços dessa compilação.
-- **Calibração:** as superfícies são ajustadas aos topos de `2_Banco_de_Dados/dados_base/topos_pocos.csv` (`poco, formacao, prof_topo_m`; formações Irati, Palermo e Rio Bonito, e a linha `Rio Bonito (base)` para a base do modelo) como tendência regional + resíduo interpolado. Teresina e Serra Alta não têm topo separado na fonte e não são calibradas. Interfaces são forçadas a manter a ordem estratigráfica (sem espessura negativa). Longe dos poços as superfícies são extrapoladas e devem ser lidas como indicativas.
-
 ## Idioma e navegação
 
 - **Idioma:** o botão **EN / PT**, ao lado do logotipo, alterna a interface entre português e inglês em tempo real (menus, legendas, dicas, popups, rótulos e textos 3D). O padrão é **sempre o português**; o inglês vale na página aberta com `?lang=en`, parâmetro que o botão e os links entre as páginas repassam.
@@ -65,7 +54,7 @@ Bloco regional que cobre o raio dos **10 poços ANP mais próximos de Taió** e 
 
 ## Uso
 
-Abra `zooms_3d_taio.html` (e `regional_furos_3d.html`) no navegador ou acesse as versões publicadas. Arraste para orbitar e role para ampliar.
+Abra `zooms_3d_taio.html` no navegador ou acesse as versões publicadas. Arraste para orbitar e role para ampliar.
 
 ## Regenerar os produtos
 
@@ -73,21 +62,19 @@ O repositório contém o HTML publicado e o script gerador. Para regenerar é ne
 (modelo digital de elevação, litologia, pontos de campo, lineamentos, poços), que **não é distribuído** neste repositório.
 
 ```bash
-python gerar_zooms_3d.py  # e gerar_regional_furos.py
+python gerar_zooms_3d.py
 # a aba E também lê 2_Banco_de_Dados/dados_base/horst.shp
 ```
 
 Dependências Python: `geopandas`, `numpy`, `pandas`, `plotly`, `pyproj`, `rasterio`, `scipy`, `shapely`, `contextily`, `openpyxl`.
 
-Requer a biblioteca `gerar_visualizador_3d.py` (Modelo 3D) e, para o recorte regional, o cache de tiles do panorama.
+Requer a biblioteca `gerar_visualizador_3d.py` (Modelo 3D) e o modelo de camadas (`modelo_camadas.py`).
 
 ## Estrutura
 
 ```
 zooms_3d_taio.html           4 recortes e o Horst
-regional_furos_3d.html       recorte regional dos furos
 gerar_zooms_3d.py            gerador dos recortes
-gerar_regional_furos.py      gerador do recorte regional
 assets/                      logotipo e ícones
 ```
 
