@@ -610,3 +610,39 @@ DICT.update({
     "Tilt da magnetometria aérea (AGG) sobre o relevo: só imagem de cores, sem barra nem valores; cobre parte da área":
         "Tilt of the airborne magnetometry (AGG) over the terrain: colour image only, with no colour bar or values; it covers part of the area",
 })
+
+# --- cubos de detalhe do drone (Bela Vista e Setor Norte) ---
+DICT.update({
+    "Cubo de detalhe · Bela Vista": "Detail cube · Bela Vista",
+    "Cubo de detalhe · Setor Norte (pedreira)": "Detail cube · North sector (quarry)",
+    "Modelo geológico interpretado · Taió Plumbing System": "Interpreted geological model · Taió Plumbing System",
+    "⚠ Interpretado. O mapa só mostra o que aflora: espessuras e mergulho do contato abaixo não foram medidos, são parâmetros de visualização.":
+        "⚠ Interpreted. The map only shows what crops out: thicknesses and the contact dip below were not measured, they are display parameters.",
+    "Alternância de dedos (fingers) de soleira com cobertura sedimentar; a soleira se liga ao corpo maior ao norte. O dique não foi vetorizado.":
+        "Alternating sill fingers with sedimentary cover; the sill joins the larger body to the north. The dike was not digitised.",
+    "Soleira a leste e sedimentar a oeste, separadas pelo contato vetorizado.": "Sill to the east and sedimentary rock to the west, separated by the digitised contact.",
+    "Ressalvas do relevo do drone": "Caveats on the drone relief",
+    "Na mata alta do sul as copas saem borradas e o relevo tem falhas e remendos.": "In the tall forest to the south the canopies come out blurred and the relief has gaps and patches.",
+    "O 3D mostra a superfície (copas e blocos soltos), não o terreno nu.": "The 3D shows the surface (canopies and loose blocks), not the bare ground.",
+    "Comparada às curvas de nível do projeto, a altitude fica em média 16 m acima e a diferença varia cerca de 4 m a cada 100 m: não use o relevo para medir mergulhos suaves.":
+        "Compared with the project's contour lines, the altitude is on average 16 m higher and the difference varies by about 4 m per 100 m: do not use the relief to measure gentle dips.",
+    "Mata e telhados foram removidos. Embaixo deles (48% do cubo) o relevo é estimado pelas curvas de nível de 5 m, não medido.":
+        "Forest and roofs were removed. Under them (48% of the cube) the relief is estimated from the 5 m contour lines, not measured.",
+    "No chão aberto vale o drone, com a altitude ajustada às curvas de nível do projeto.": "On open ground the drone data are used, with the altitude adjusted to the project's contour lines.",
+    "Superfície": "Surface", "Litologia": "Lithology", "Ortofoto": "Orthophoto", "Mostrar": "Show",
+    "Terreno (esconda para ver a soleira por dentro)": "Terrain (hide it to see the sill inside)",
+    "Corpo da soleira (topo e base)": "Sill body (top and base)", "Paredes do cubo": "Cube walls",
+    "Parâmetros interpretados": "Interpreted parameters",
+    "Espessura da soleira": "Sill thickness", "Cobertura sedimentar máx.": "Max. sedimentary cover", "Mergulho do contato": "Contact dip",
+    "Fundo abaixo da soleira": "Floor below the sill", "Vista": "View", "Exagero vertical": "Vertical exaggeration",
+    "Vista padrão": "Default view", "Vista de cima": "Top view", "Legenda": "Legend",
+    "Soleira (finger)": "Sill (finger)", "Sedimentar (cobertura e encaixante)": "Sedimentary (cover and host rock)",
+})
+RX.append([r"^(\d+) × (\d+) m · relevo ([\d.]+)–([\d.]+) m · cubo vai até (\d+) m \((\d+) m de profundidade\) · exagero vertical ([\d,.]+)×$", "",
+           "$1 × $2 m · relief $3–$4 m · cube goes down to $5 m ($6 m deep) · vertical exaggeration $7×"])
+RX.append([r"^Contato do mapa: lito_detalhe \(MyProject\.gdb\)\. Relevo: DTM do ODM \(a vegetação não foi toda removida\)\. ([\d.,]+)% do cubo é soleira aflorante\. Cobertura = menor entre a espessura máx\. e \(distância ao finger × tan do mergulho\)\.$", "",
+           "Map contact: lito_detalhe (MyProject.gdb). Relief: ODM DTM (the vegetation was not all removed). $1% of the cube is outcropping sill. Cover = the smaller of the max. thickness and (distance to the finger × tan of the dip)."])
+RX.append([r"^Contato do mapa: lito_detalhe \(MyProject\.gdb\)\. Relevo: drone no chão aberto \+ curvas de nível sob a mata\. ([\d.,]+)% do cubo é soleira aflorante\. Cobertura = menor entre a espessura máx\. e \(distância ao finger × tan do mergulho\)\.$", "",
+           "Map contact: lito_detalhe (MyProject.gdb). Relief: drone on open ground + contour lines under the forest. $1% of the cube is outcropping sill. Cover = the smaller of the max. thickness and (distance to the finger × tan of the dip)."])
+RX.append([r"^Origem \(NW\): E (\d+) · N (\d+) · (.+)\. Soleira com espessura constante; o dique ao norte não foi vetorizado\.$", "",
+           "Origin (NW): E $1 · N $2 · $3. Sill of constant thickness; the dike to the north was not digitised."])
