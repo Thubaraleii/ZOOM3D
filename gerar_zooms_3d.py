@@ -1023,7 +1023,7 @@ document.querySelectorAll('.tex').forEach(function(b) {{ b.onclick = function() 
   textura = b.dataset.t; document.querySelectorAll('.tex').forEach(function(x) {{ x.classList.toggle('ativo', x === b); }}); aplicar(atual); }}; }});
 document.querySelectorAll('.cam').forEach(function(b) {{ b.onclick = function() {{
   camadasOn[b.dataset.m] = !camadasOn[b.dataset.m]; b.classList.toggle('ativo', camadasOn[b.dataset.m]); aplicar(atual); }}; }});
-document.getElementById('ceixo').onchange = function() {{ CORTE.eixo = this.value; CORTE.frac = parseFloat(document.getElementById('cpos').value) / 100; aplicar(atual); }};
+document.getElementById('ceixo').onchange = function() {{ CORTE.eixo = this.value; CORTE.frac = parseFloat(document.getElementById('cpos').value) / 100; aplicarCorte(atual); }};   // so o corte mudou: nada de refazer visibilidade, cores e escala
 // Tema (Escuro/Claro): so aparencia. Muda o layout guardado de cada recorte e redesenha os ja criados.
 function aplicarTema(claro) {{
   document.body.classList.toggle('claro', claro);

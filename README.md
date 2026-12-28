@@ -144,3 +144,6 @@ Ressalvas (também escritas nas páginas): os arquivos são **imagens coloridas*
 **Projeção nas paredes.** Botão em "Camadas" (ligado por padrão): repete o mapa de superfície para baixo nas quatro paredes do bloco, escurecendo com a profundidade. Cada ponto da parede usa o pixel com dado mais próximo da borda do mapa; onde não há dado perto, a parede fica cinza. É **extrusão vertical**, não profundidade medida nem modelada: os arquivos recebidos são imagens da superfície. Profundidade de verdade exigiria os grids numéricos (ex.: deconvolução de Euler), ainda não recebidos.
 
 **Tilt regional onde falta o mapa local.** Botão em "Camadas" (ligado por padrão): o recorte de `Regional_Tilt_AGG_mag_4012.tif` sobre a área de cada cubo entra por baixo do mapa local, no relevo e nas paredes, desenhado mais escuro. É outro mapa (aéreo, pixel de ~78 m, sem barra de cores e com outra escala): não compare as cores com as do mapa local. Nas três áreas o Tilt varia pouco, então aparece quase uniforme. O arquivo regional é Tilt, não sinal analítico.
+
+## Corte (28/12/2026)
+Trocar o corte (Sem corte / Leste–Oeste / Norte–Sul) agora redesenha só o corte, sem refazer visibilidade, cores e escala: Zoom 3D 1,7 s → ~0,45 s; Horst 3,4 s → ~1,4 s (medido com GPU de software).
