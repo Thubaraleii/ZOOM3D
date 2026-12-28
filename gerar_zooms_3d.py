@@ -65,9 +65,11 @@ PAGINAS = {
     "detalhe": dict(chaves=["A", "B", "C"], out=OUT_HTML, titulo="Zoom 3D", h1="<b>Zoom 3D</b> — Taió · detalhe",
                     extra='<div class="grupo c-link"><label>Cubos (drone)</label><a href="cubos/cubo_belavista.html"><button type="button" title="Cubo geológico interpretado sobre o relevo do drone — Bela Vista">Bela Vista ↗</button></a>'
                           '<a href="cubos/cubo_norte.html"><button type="button" title="Cubo geológico interpretado sobre o relevo do drone — Setor Norte (pedreira)">Setor Norte ↗</button></a></div>'
+                          '<div class="grupo c-link"><label>Cubos (geofísica)</label><a href="cubos/geof_norte.html"><button type="button" title="Mapas de magnetometria e sinal analítico sobre o relevo — setor Norte">Setor Norte ↗</button></a></div>'
                           '<div class="grupo c-link"><label>Outras páginas</label><a href="horst_3d_taio.html"><button type="button">Horst e Domínio sul ↗</button></a></div>'),
     "regional": dict(chaves=["D", "E"], out=OUT_REGIONAL, titulo="Horst e Domínio sul 3D", h1="<b>Horst e Domínio sul</b> — Taió",
-                     extra='<div class="grupo c-link"><label>Outras páginas</label><a href="zooms_3d_taio.html"><button type="button">Zoom 3D (detalhe) ↗</button></a></div>'),
+                     extra='<div class="grupo c-link"><label>Cubos (geofísica)</label><a href="cubos/geof_central.html"><button type="button" title="Mapas de magnetometria e sinal analítico sobre o relevo — setor Central">Setor Central ↗</button></a><a href="cubos/geof_norte.html"><button type="button" title="Mapas de magnetometria e sinal analítico sobre o relevo — setor Norte">Setor Norte ↗</button></a><a href="cubos/geof_sul.html"><button type="button" title="Mapas de magnetometria e sinal analítico sobre o relevo — setor Sul">Setor Sul ↗</button></a></div>'
+                           '<div class="grupo c-link"><label>Outras páginas</label><a href="zooms_3d_taio.html"><button type="button">Zoom 3D (detalhe) ↗</button></a></div>'),
 }
 N_GRADE_HORST = 320    # vertices por eixo maior (bloco de ~23 x 35 km)
 LARGURA_GRABEN = 3000.0   # largura (m) dos grabens subordinados de cada lado do horst (esquematico)

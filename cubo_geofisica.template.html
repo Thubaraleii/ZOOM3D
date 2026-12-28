@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-br"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITULO}} — Taió Plumbing System</title>
+<link rel="icon" type="image/png" href="../assets/favicon.png?v=2"><link rel="shortcut icon" href="../assets/favicon.ico?v=2">
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
+<style>
+ :root { --bg:#071729; --painel:#0C2945; --txt:#F1F5F9; --ac:#13BBE6; --cinza:#71869A; }
+ * { box-sizing:border-box; }
+ html,body { margin:0; height:100%; overflow:hidden; background:var(--bg); color:var(--txt); font:13px/1.4 Inter,Segoe UI,Arial,sans-serif; }
+ body { display:flex; flex-direction:column; }
+ #barra { display:flex; flex-wrap:wrap; gap:8px 18px; align-items:center; padding:9px 14px; background:var(--painel); border-bottom:2px solid var(--ac); }
+ h1 { font:700 15px Montserrat,Inter,Arial,sans-serif; margin:0; } h1 b { color:var(--ac); }
+ .g { display:flex; flex-wrap:wrap; gap:5px; align-items:center; }
+ .g span { font-size:10px; letter-spacing:.07em; text-transform:uppercase; color:var(--cinza); margin-right:2px; }
+ button, select, a.bt { background:var(--bg); color:var(--txt); border:1px solid var(--ac); border-radius:6px; padding:5px 11px; font:inherit; font-size:12px; cursor:pointer; text-decoration:none; }
+ button.on { background:var(--ac); color:var(--bg); font-weight:600; }
+ button:disabled { opacity:.4; cursor:default; }
+/*UX_CORES*/
+ #cena { position:relative; flex:1; min-height:0; background:#0b1626; }
+ body.claro #cena { background:#e9eef5; }
+ canvas { display:block; touch-action:none; cursor:grab; }
+ .caixa { position:absolute; background:rgba(7,23,41,.92); border:1px solid var(--ac); border-radius:8px; padding:10px 12px; font-size:12px; }
+ body.claro .caixa { background:rgba(255,255,255,.94); color:#071729; box-shadow:0 2px 10px rgba(0,0,0,.15); }
+ #legenda { left:12px; bottom:12px; width:min(300px, calc(100% - 24px)); max-height:calc(100% - 24px); overflow:auto; }
+ #legenda h2 { font-size:11px; letter-spacing:.07em; text-transform:uppercase; color:var(--ac); margin:0 0 6px; }
+ body.claro #legenda h2 { color:#0a7fa3; }
+ #legenda .barra { display:flex; gap:10px; align-items:flex-start; }
+ #legenda img { background:#fff; border-radius:4px; max-height:300px; }
+ #legenda .nota { font-size:11px; margin-top:7px; border-top:1px solid #24486b; padding-top:6px; color:#c3d0dd; }
+ body.claro #legenda .nota { color:#3a4a5c; border-color:#c8d0dc; }
+ #info { right:12px; bottom:12px; max-width:min(300px, calc(100% - 24px)); font-size:11px; color:#c3d0dd; }
+ body.claro #info { color:#3a4a5c; }
+ #norte { position:absolute; right:14px; top:12px; width:46px; height:46px; pointer-events:none; }
+ #carregando { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-weight:600; text-align:center; padding:20px; }
+ [hidden] { display:none !important; }
+ @media (max-width:700px) { #info { display:none; } .g span { display:none; } }
+</style></head><body>
+<div id="barra"><h1><b>{{TITULO}}</b></h1>
+ <div id="tps-slot"></div>
+ <div class="g c-fundo" id="fundo"><span>Fundo</span></div>
+ <div class="g c-fundo"><span>Exagero vertical</span><select id="exag"><option value="1">1×</option><option value="2" selected>2×</option><option value="3">3×</option><option value="5">5×</option><option value="8">8×</option></select></div>
+ <div class="g c-fundo" id="tema"><span>Tema</span><button id="t-esc" class="on">Escuro</button><button id="t-cla">Claro</button></div>
+ <div class="g c-camera" id="vistas"><span>Câmera</span><button data-v="obl">Oblíqua</button><button data-v="pla">Planta</button><button data-v="ol">Perfil O→L</button><button data-v="sn">Perfil S→N</button><button id="girar">Girar</button></div>
+ <div class="g c-analise"><span>Painel</span><button id="bleg" class="on">Legenda</button></div>
+ <div class="g c-link"><span>Outras páginas</span><a class="bt" href="{{LINK_ZOOM}}">{{ROTULO_LINK}} ↗</a></div>
+</div>
+<div id="cena">
+ <div id="carregando">Carregando o cubo…</div>
+ <svg id="norte" viewBox="0 0 46 46" aria-label="Norte"><g id="nseta"><path d="M23 4 L31 30 L23 25 L15 30 Z" fill="#ff6fa8" stroke="#fff" stroke-width="1.2"/><text x="23" y="44" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" stroke="#071729" stroke-width="2" paint-order="stroke">N</text></g></svg>
+ <div id="legenda" class="caixa">
+  <h2>Geofísica · {{SETOR}}</h2>
+  <div id="leg-itens"></div>
+  <div class="nota">Mapa de cores no formato de imagem (GeoTIFF RGB) com a barra de cores recebida; os valores numéricos não vieram junto. A escala é própria deste setor: não compare as cores com as de outro setor.</div>
+  <div class="nota">O volume abaixo do relevo é só para dar forma ao bloco: não há geologia nem geofísica em profundidade.</div>
+ </div>
+ <div id="info" class="caixa"></div>
+</div>
+<script>window.CUBO = {{DADOS}};</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const D = window.CUBO;
+const cena = document.getElementById('cena');
+const renderer = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+cena.insertBefore(renderer.domElement, cena.firstChild);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 1, 100000);
+camera.up.set(0, 0, 1);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const Z = new Float32Array(b64(D.z).buffer);
+const [X0, Y0, X1, Y1] = D.bbox, nx = D.nx, ny = D.ny;
+const dxg = (X1 - X0) / (nx - 1), dyg = (Y1 - Y0) / (ny - 1);
+const CX = (X0 + X1) / 2, CY = (Y0 + Y1) / 2, ZC = (D.zmin + D.zmax) / 2;
+const R = Math.max(X1 - X0, Y1 - Y0);
+const grupo = new THREE.Group(); scene.add(grupo);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 0.9));
+const sol = new THREE.DirectionalLight(0xffffff, 1.1); sol.position.set(-0.6, -0.5, 1); scene.add(sol);
+
+// malha da grade (recortada em [i0,i1]x[j0,j1]); extent = [x0,y0,x1,y1] para UV (opcional)
+function malha(i0, i1, j0, j1, extent, dz) {
+  const w = j1 - j0 + 1, h = i1 - i0 + 1;
+  const pos = new Float32Array(w * h * 3), uv = extent ? new Float32Array(w * h * 2) : null;
+  let p = 0, q = 0;
+  for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+    const x = X0 + j * dxg, y = Y0 + i * dyg;
+    pos[p++] = x - CX; pos[p++] = y - CY; pos[p++] = Z[i * nx + j] - ZC + (dz || 0);
+    if (uv) { uv[q++] = Math.min(1, Math.max(0, (x - extent[0]) / (extent[2] - extent[0]))); uv[q++] = Math.min(1, Math.max(0, (y - extent[1]) / (extent[3] - extent[1]))); }
+  }
+  const idx = [];
+  for (let a = 0; a < h - 1; a++) for (let b = 0; b < w - 1; b++) {
+    const k = a * w + b; idx.push(k, k + 1, k + w, k + 1, k + w + 1, k + w);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  if (uv) g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+// relevo (cinza, com luz)
+const base = new THREE.Mesh(malha(0, ny - 1, 0, nx - 1), new THREE.MeshStandardMaterial({color: 0xaab2bb, roughness: 0.95, metalness: 0, side: THREE.DoubleSide}));
+grupo.add(base);
+// laterais e fundo (so volume)
+const zb = D.zbase - ZC;
+const paredes = [];
+function parede(pts) {
+  const pos = [], idx = [];
+  pts.forEach((pt, n) => { pos.push(pt[0], pt[1], pt[2], pt[0], pt[1], zb); if (n) { const k = (n - 1) * 2; idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); } });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+const P = (i, j) => [X0 + j * dxg - CX, Y0 + i * dyg - CY, Z[i * nx + j] - ZC];
+const lados = [
+  Array.from({length: nx}, (_, j) => P(0, j)), Array.from({length: nx}, (_, j) => P(ny - 1, j)),
+  Array.from({length: ny}, (_, i) => P(i, 0)), Array.from({length: ny}, (_, i) => P(i, nx - 1))];
+const matLado = new THREE.MeshStandardMaterial({color: 0x6b7480, roughness: 1, side: THREE.DoubleSide});
+lados.forEach(l => grupo.add(new THREE.Mesh(parede(l), matLado)));
+{ const g = new THREE.BufferGeometry(); const x0 = X0 - CX, x1 = X1 - CX, y0 = Y0 - CY, y1 = Y1 - CY;
+  g.setAttribute('position', new THREE.Float32BufferAttribute([x0, y0, zb, x1, y0, zb, x1, y1, zb, x0, y1, zb], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.computeVertexNormals();
+  grupo.add(new THREE.Mesh(g, matLado)); }
+
+// mapas de geofisica (um por produto), desenhados sobre o relevo
+const sobreposicoes = {};
+const loader = new THREE.TextureLoader();
+D.produtos.forEach(pr => {
+  const e = pr.extent;
+  const j0 = Math.max(0, Math.floor((e[0] - X0) / dxg) - 1), j1 = Math.min(nx - 1, Math.ceil((e[2] - X0) / dxg) + 1);
+  const i0 = Math.max(0, Math.floor((e[1] - Y0) / dyg) - 1), i1 = Math.min(ny - 1, Math.ceil((e[3] - Y0) / dyg) + 1);
+  const tex = loader.load(pr.img, () => { desenhar(); });
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const mat = new THREE.MeshBasicMaterial({map: tex, alphaTest: 0.45, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2});
+  const m = new THREE.Mesh(malha(i0, i1, j0, j1, e, 0.4), mat); m.visible = false; grupo.add(m);
+  sobreposicoes[pr.id] = m;
+});
+
+// interface
+const fundo = document.getElementById('fundo');
+const botoes = {};
+function addFundo(id, rotulo) { const b = document.createElement('button'); b.textContent = rotulo; b.onclick = () => escolher(id); fundo.appendChild(b); botoes[id] = b; }
+D.produtos.forEach(pr => addFundo(pr.id, pr.rotulo)); addFundo('relevo', 'Só relevo');
+const legItens = document.getElementById('leg-itens');
+D.produtos.forEach(pr => {
+  const d = document.createElement('div'); d.id = 'leg-' + pr.id; d.hidden = true;
+  d.innerHTML = '<div class="barra"><img alt="Barra de cores" src="' + pr.barra + '"><div><b>' + pr.rotulo + '</b><br>' + pr.unidade + '</div></div>';
+  legItens.appendChild(d);
+});
+const dr = document.createElement('div'); dr.id = 'leg-relevo'; dr.hidden = true; dr.textContent = 'Relevo do modelo 3D do projeto, em cinza, só para dar forma ao terreno.'; legItens.appendChild(dr);
+let atual = null;
+function escolher(id) {
+  atual = id;
+  Object.keys(botoes).forEach(k => botoes[k].classList.toggle('on', k === id));
+  Object.keys(sobreposicoes).forEach(k => sobreposicoes[k].visible = (k === id));
+  document.querySelectorAll('#legenda [id^="leg-"]').forEach(e => { if (e.id !== 'leg-itens') e.hidden = e.id !== 'leg-' + id; });
+  desenhar();
+}
+document.getElementById('info').innerHTML = D.info_html;
+document.getElementById('bleg').onclick = e => { const l = document.getElementById('legenda'); l.hidden = !l.hidden; e.target.classList.toggle('on', !l.hidden); };
+document.getElementById('exag').onchange = e => { grupo.scale.z = parseFloat(e.target.value); desenhar(); };
+grupo.scale.z = 2;
+function tema(claro) {
+  document.body.classList.toggle('claro', claro);
+  document.getElementById('t-esc').classList.toggle('on', !claro); document.getElementById('t-cla').classList.toggle('on', claro);
+  renderer.setClearColor(claro ? 0xe9eef5 : 0x0b1626, 1); desenhar();
+}
+document.getElementById('t-esc').onclick = () => tema(false); document.getElementById('t-cla').onclick = () => tema(true);
+const VISTAS = {obl: [-0.55, -1.0, 0.85], pla: [0, -0.001, 0.95], ol: [0, -1.7, 0.18], sn: [-1.7, 0, 0.18]};
+document.querySelectorAll('#vistas button[data-v]').forEach(b => b.onclick = () => {
+  const v = VISTAS[b.dataset.v]; camera.position.set(v[0] * R * 1.45, v[1] * R * 1.45, v[2] * R * 1.45); controls.target.set(0, 0, 0); controls.update(); desenhar();
+});
+let gira = false;
+document.getElementById('girar').onclick = e => { gira = !gira; e.target.classList.toggle('on', gira); controls.autoRotate = gira; controls.autoRotateSpeed = 1.5; if (gira) laco(); };
+function ajustar() { const w = cena.clientWidth, h = cena.clientHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); desenhar(); }
+addEventListener('resize', ajustar);
+const nseta = document.getElementById('nseta');
+function desenhar() {
+  const p0 = new THREE.Vector3(0, 0, 0).project(camera), p1 = new THREE.Vector3(0, R * 0.2, 0).project(camera);
+  nseta.setAttribute('transform', 'rotate(' + (Math.atan2((p1.x - p0.x) * camera.aspect, p1.y - p0.y) * 180 / Math.PI) + ' 23 23)');
+  renderer.render(scene, camera);
+}
+controls.addEventListener('change', desenhar);
+function laco() { if (!gira) return; controls.update(); requestAnimationFrame(laco); }
+camera.position.set(-0.55 * R * 1.45, -1.0 * R * 1.45, 0.85 * R * 1.45); controls.target.set(0, 0, 0); controls.update();
+ajustar(); tema(false);
+escolher(D.produtos[0].id);
+document.getElementById('carregando').hidden = true;
+desenhar();
+</script>
+</body></html>

@@ -550,3 +550,26 @@ DICT.update({"Soleiras medidas nos poços (Serra Geral)": "Sills measured in the
 DICT.update({"Fundo": "Background", "Câmera": "Camera", "Análise": "Analysis", "Outras páginas": "Other pages"})
 
 DICT.update({"Cubos (drone)": "Cubes (drone)"})
+
+DICT.update({"Painel": "Panel"})
+
+DICT.update({"Aparência": "Appearance"})
+
+# --- Cubinhos de geofisica de detalhe (zooms3d/cubos/geof_*.html) ---
+DICT.update({
+    "Magnetometria": "Magnetometry", "Sinal analítico": "Analytic signal", "Só relevo": "Terrain only",
+    "Carregando o cubo…": "Loading the cube…",
+    "Geofísica · Setor Central": "Geophysics · Central sector", "Geofísica · Setor Norte": "Geophysics · North sector", "Geofísica · Setor Sul": "Geophysics · South sector",
+    "campo magnético, em nT (ver a barra)": "magnetic field, in nT (see the bar)",
+    "amplitude do sinal analítico (unidade na barra)": "analytic signal amplitude (unit on the bar)",
+    "Relevo do modelo 3D do projeto, em cinza, só para dar forma ao terreno.": "Terrain of the project's 3D model, in grey, only to give the ground its shape.",
+    "Mapa de cores no formato de imagem (GeoTIFF RGB) com a barra de cores recebida; os valores numéricos não vieram junto. A escala é própria deste setor: não compare as cores com as de outro setor.":
+        "Colour map as an image (RGB GeoTIFF) with the colour bar received; the numeric values did not come with it. The scale belongs to this sector: do not compare its colours with another sector's.",
+    "O volume abaixo do relevo é só para dar forma ao bloco: não há geologia nem geofísica em profundidade.":
+        "The volume below the terrain only gives the block its shape: there is no geology or geophysics at depth.",
+    "Zoom 3D (Bela Vista) ↗": "Zoom 3D (Bela Vista) ↗", "Cubos (geofísica)": "Cubes (geophysics)",
+    "Setor Central ↗": "Central sector ↗", "Setor Norte ↗": "North sector ↗", "Setor Sul ↗": "South sector ↗",
+})
+for _pt, _en in (("Central", "Central"), ("Norte", "North"), ("Sul", "South")):
+    RX.append([r"^" + _pt + r" · (\d+) × (\d+) m · relevo de (\d+) a (\d+) m · grade do relevo de (\d+) m \(o relevo do modelo é mais grosseiro que os mapas de geofísica\)\. Fonte dos mapas: arquivos em Geofisica_Organizada; origem e processamento a confirmar\.$",
+               "", _en + " · $1 × $2 m · terrain from $3 to $4 m · terrain grid of $5 m (the model terrain is coarser than the geophysics maps). Map source: files in Geofisica_Organizada; origin and processing to be confirmed."])

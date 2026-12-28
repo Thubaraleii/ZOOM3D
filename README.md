@@ -134,3 +134,9 @@ Projeto: *Architecture and Geochemical Evolution of the Taió Intrusive Plumbing
 - `zooms_3d_taio.html` (**Zoom 3D**) agora só tem os recortes de detalhe: Bela Vista, Pechincha e Domínio norte. A barra tem links para os **cubos geológicos sobre o relevo do drone** (Bela Vista e Setor Norte, pasta `cubos/`). A geometria em profundidade dos cubos não é medida.
 - `horst_3d_taio.html` reúne o **Domínio sul** e o **Horst** (escala maior, modelo esquemático), com link de ida e volta.
 - Os dois são gerados por `gerar_zooms_3d.py` (dicionário `PAGINAS`).
+
+## Cubinhos de geofísica (Central, Norte e Sul)
+
+`gerar_cubos_geofisica.py` lê os mapas de cor de `0_ORGANIZADO\02_Dados_GIS_Base\Geofisica_Organizada` (só leitura), reprojeta para UTM 22S e grava `cubos\geof_central.html`, `geof_norte.html` e `geof_sul.html` (three.js em `cubos\vendor\three`, sem rede). Cada cubo mostra a **magnetometria** e o **sinal analítico** sobre o relevo do modelo, com a barra de cores recebida junto de cada mapa.
+
+Ressalvas (também escritas nas páginas): os arquivos são **imagens coloridas**, sem os valores numéricos; a escala de cada setor é própria; o volume abaixo do relevo é só forma (não há geofísica nem geologia em profundidade); o relevo do modelo é mais grosseiro que os mapas; origem e processamento dos mapas **a confirmar**. `Taio_Sul_Sinal_Mag_fromKMZ.tif` (sem barra de cores) não é usado. Central e Sul só aparecem no recorte do Horst; o Norte cai na Bela Vista (Zoom 3D) e no Horst.
