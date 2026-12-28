@@ -251,13 +251,50 @@ JS_TEMA = r"""
 """
 
 
+JS_PAINEL = r"""
+// Grupo "Painel -> Legenda" igual em todas as telas: mostra/esconde a legenda. So cria o botao quando a tela ainda nao tem um
+// (Plumbing, Evolutivo, Webmap e os cubos ja tem). Legenda compartilhada (#ux-legenda) ou a do Plotly (showlegend).
+(function () {
+  var t0 = Date.now(), feito = false;
+  function barra() { return document.getElementById('barra') || document.getElementById('barra-ferramentas'); }
+  function tem(b) { return Array.prototype.some.call(document.querySelectorAll('button'), function (x) { return /^(Legenda|Legend)$/i.test((x.textContent || '').trim()); }); }
+  function plot() { return document.querySelector('.js-plotly-plot'); }
+  function tentar() {
+    if (feito) return;
+    var b = barra(), ux = document.getElementById('ux-legenda'), gd = plot();
+    var pronto = b && (ux || (gd && gd.layout)) && b.querySelectorAll('button').length > 3;
+    if (!pronto) { if (Date.now() - t0 < 30000) setTimeout(tentar, 500); return; }
+    feito = true;
+    if (tem(b)) return;
+    if (!ux && !(gd.layout.showlegend !== false)) return;     // tela sem legenda: nada a mostrar
+    var g = document.createElement('div'); g.className = 'grupo c-analise';
+    var l = document.createElement('label'); l.textContent = 'Painel'; g.appendChild(l);
+    var bt = document.createElement('button'); bt.type = 'button'; bt.textContent = 'Legenda'; bt.className = 'ativo';
+    bt.title = 'Mostra ou esconde a legenda';
+    var ligada = true;
+    bt.onclick = function () {
+      ligada = !ligada; bt.classList.toggle('ativo', ligada);
+      var u = document.getElementById('ux-legenda');
+      if (u) u.style.display = ligada ? '' : 'none';
+      else if (plot() && window.Plotly) window.Plotly.relayout(plot(), {showlegend: ligada});
+    };
+    g.appendChild(bt);
+    var alvo = null;
+    Array.prototype.forEach.call(b.querySelectorAll('label'), function (x) { if (/^(Outras páginas|Other pages)$/i.test((x.textContent || '').trim())) alvo = x.parentElement; });
+    if (alvo && alvo.parentElement) alvo.parentElement.insertBefore(g, alvo); else b.appendChild(g);
+  }
+  if (document.readyState === 'complete') tentar(); else window.addEventListener('load', tentar);
+})();
+"""
+
+
 def _bloco(hub, acc, right, top, css, anchor=None, info=None):
     cfg = dict(hub=hub, acc=acc, right=right, top=top, css=css, anchor=anchor, info=info)
     js = (JS.replace("__CFG__", json.dumps(cfg, ensure_ascii=False))
             .replace("__DICT__", json.dumps(DICT, ensure_ascii=False))
             .replace("__FRAG__", json.dumps(FRAG, ensure_ascii=False))
             .replace("__RX__", json.dumps(RX, ensure_ascii=False)))
-    return f"{INI}<script>{js}</script><script>{JS_TEMA}</script>{FIM}"
+    return f"{INI}<script>{js}</script><script>{JS_TEMA}</script><script>{JS_PAINEL}</script>{FIM}"
 
 
 def injetar(caminho, hub=HUB_TPS, acc="#13BBE6", right=72, top=10, css="", anchor=None):
