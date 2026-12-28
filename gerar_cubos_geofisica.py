@@ -144,7 +144,7 @@ def gerar(chave, cfg, xyz):
     zbase = zmin - max(30.0, 0.5 * (zmax - zmin))
     info = (f"{cfg['nome']} · {round(x1 - x0)} × {round(y1 - y0)} m · relevo de {zmin:.0f} a {zmax:.0f} m · "
             f"grade do relevo de {(x1 - x0) / (nx - 1):.0f} m (o relevo do modelo é mais grosseiro que os mapas de geofísica). "
-            "Fonte dos mapas: arquivos em Geofisica_Organizada; origem e processamento a confirmar.")
+            "Mapas de geofísica: Laboratório de Geoquímica da UFSC; processamento a confirmar.")
     print(f"{chave}: bbox {[round(c) for c in (x0, y0, x1, y1)]}, grade {nx}x{ny}, z {zmin:.0f}-{zmax:.0f} m, {len(pts)} pontos de relevo")
     reg = None
     if REGIONAL.exists():

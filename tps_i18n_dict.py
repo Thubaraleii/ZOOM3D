@@ -571,14 +571,14 @@ DICT.update({
     "Setor Central ↗": "Central sector ↗", "Setor Norte ↗": "North sector ↗", "Setor Sul ↗": "South sector ↗",
 })
 for _pt, _en in (("Central", "Central"), ("Norte", "North"), ("Sul", "South")):
-    RX.append([r"^" + _pt + r" · (\d+) × (\d+) m · relevo de (\d+) a (\d+) m · grade do relevo de (\d+) m \(o relevo do modelo é mais grosseiro que os mapas de geofísica\)\. Fonte dos mapas: arquivos em Geofisica_Organizada; origem e processamento a confirmar\.$",
-               "", _en + " · $1 × $2 m · terrain from $3 to $4 m · terrain grid of $5 m (the model terrain is coarser than the geophysics maps). Map source: files in Geofisica_Organizada; origin and processing to be confirmed."])
+    RX.append([r"^" + _pt + r" · (\d+) × (\d+) m · relevo de (\d+) a (\d+) m · grade do relevo de (\d+) m \(o relevo do modelo é mais grosseiro que os mapas de geofísica\)\. Mapas de geofísica: Laboratório de Geoquímica da UFSC; processamento a confirmar\.$",
+               "", _en + " · $1 × $2 m · terrain from $3 to $4 m · terrain grid of $5 m (the model terrain is coarser than the geophysics maps). Geophysics maps: UFSC Geochemistry Laboratory; processing to be confirmed."])
 
 # --- Panorama 3D: geofisica regional (Tilt) ---
 DICT.update({
     "Geofísica regional (Tilt)": "Regional geophysics (Tilt)",
-    "Geofísica regional: Tilt da magnetometria aérea (AGG) em cores do próprio mapa, sem barra de cores nem valores; cobre só parte da área (≈ 112 × 126 km); a superfície tem passo de 350 m e o mapa original ~78 m. Origem e processamento: a confirmar. Some quando a seção dos poços está aberta.":
-        "Regional geophysics: Tilt of the airborne magnetometry (AGG) in the map's own colours, with no colour bar or values; it covers only part of the area (≈ 112 × 126 km); the surface has a 350 m step and the original map ~78 m. Origin and processing: to be confirmed. It disappears while the well section is open.",
+    "Geofísica regional: Tilt da magnetometria aérea (AGG) em cores do próprio mapa, sem barra de cores nem valores; cobre só parte da área (≈ 112 × 126 km); a superfície tem passo de 350 m e o mapa original ~78 m. Dados do Laboratório de Geoquímica da UFSC; processamento a confirmar. Some quando a seção dos poços está aberta.":
+        "Regional geophysics: Tilt of the airborne magnetometry (AGG) in the map's own colours, with no colour bar or values; it covers only part of the area (≈ 112 × 126 km); the surface has a 350 m step and the original map ~78 m. Data from the UFSC Geochemistry Laboratory; processing to be confirmed. It disappears while the well section is open.",
 })
 
 # --- cubinhos de geofisica: projecao nas paredes ---
@@ -595,8 +595,8 @@ DICT.update({
     "Tilt regional (fora do mapa local)": "Regional Tilt (outside the local map)",
     "Onde falta o mapa local, entra o Tilt regional (mapa aéreo de menor resolução, outra escala, sem barra de cores), mais escuro. Não compare as cores com as do mapa local.":
         "Where the local map is missing, the regional Tilt is used (lower-resolution airborne map, a different scale, no colour bar), drawn darker. Do not compare its colours with the local map.",
-    "Onde falta o mapa local, entra o Tilt regional (mapa aéreo de menor resolução), desenhado mais escuro. É outro mapa, de outra escala e sem barra de cores: não compare as cores com as do mapa local. Origem e processamento a confirmar.":
-        "Where the local map is missing, the regional Tilt (lower-resolution airborne map) is used, drawn darker. It is a different map, on a different scale and with no colour bar: do not compare its colours with the local map. Origin and processing to be confirmed.",
+    "Onde falta o mapa local, entra o Tilt regional (mapa aéreo de menor resolução), desenhado mais escuro. É outro mapa, de outra escala e sem barra de cores: não compare as cores com as do mapa local. Dados do Laboratório de Geoquímica da UFSC; processamento a confirmar.":
+        "Where the local map is missing, the regional Tilt (lower-resolution airborne map) is used, drawn darker. It is a different map, on a different scale and with no colour bar: do not compare its colours with the local map. Data from the UFSC Geochemistry Laboratory; processing to be confirmed.",
 })
 
 # --- Horst sozinho (Dominio sul voltou ao Zoom 3D) ---
@@ -605,3 +605,8 @@ DICT.update({
 })
 
 DICT.update({'Quatro blocos 3D de detalhe — Bela Vista, Pechincha, Domínio norte e Domínio sul — com relevo real, empilhamento sedimentar, soleiras, diques, lineamentos, pontos de campo e poços, mais os cubos geológicos sobre o relevo do drone e os cubos de geofísica. O Horst fica em página própria.': 'Four 3D detail blocks — Bela Vista, Pechincha, North domain and South domain — with real relief, sedimentary stacking, sills, dikes, lineaments, field points and wells, plus the geological cubes over the drone relief and the geophysics cubes. The Horst is on its own page.'})
+
+DICT.update({
+    "Tilt da magnetometria aérea (AGG) sobre o relevo: só imagem de cores, sem barra nem valores; cobre parte da área":
+        "Tilt of the airborne magnetometry (AGG) over the terrain: colour image only, with no colour bar or values; it covers part of the area",
+})
