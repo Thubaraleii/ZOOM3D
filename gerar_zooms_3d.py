@@ -791,6 +791,7 @@ def escrever_pagina(figs, infos, chaves, out, titulo, h1, extra_barra=""):
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2">
 <style>
  :root {{ --bg:{v.MARCA_NAVY}; --painel:{v.MARCA_ROXO_ESCURO}; --txt:{v.MARCA_CINZA_CLARO}; --ac:{v.MARCA_ROXO}; }}
+ body.claro {{ --bg:#F4F6FA; --painel:#FFFFFF; --txt:{v.MARCA_NAVY}; }}
  * {{ box-sizing:border-box; }}
  body {{ margin:0; background:var(--bg); color:var(--txt); font-family:{v.MARCA_FONTE}; overflow:hidden; }}
  #barra {{ display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; padding:8px 14px; background:var(--painel); border-bottom:2px solid var(--ac); }}
@@ -810,6 +811,7 @@ def escrever_pagina(figs, infos, chaves, out, titulo, h1, extra_barra=""):
  <div class="grupo c-fundo"><label>Recorte</label>{abas}</div>
  <div class="grupo c-fundo"><label>Fundo</label><button class="tex ativo" data-t="tex_geologia">Geologia</button><button class="tex" data-t="tex_satelite">Satélite</button><button class="tex" data-t="tex_hipsometria">Hipsometria</button></div>
  <div class="grupo c-fundo"><label>Exagero vertical</label><select id="exag"><option value="1">1×</option><option value="2">2×</option><option value="3" selected>3×</option><option value="5">5×</option><option value="8">8×</option></select></div>
+ <div class="grupo c-fundo"><label>Tema</label><button id="t-esc" class="ativo">Escuro</button><button id="t-cla">Claro</button></div>
  <div class="grupo c-camadas"><label>Camadas</label><button class="cam ativo" data-m="campo">Pontos de campo</button><button class="cam ativo" data-m="geoq">Geoquímica (Alto/Baixo-Ti)</button><button class="cam ativo" data-m="pocos">Poços</button></div>
  <div class="grupo c-camadas"><label>Estruturas</label><button class="cam ativo" data-m="est_falha">Falha CPRM</button><button class="cam ativo" data-m="est_fratura">Fratura CPRM</button><button class="cam ativo" data-m="est_campo">Falha de campo</button><button class="cam ativo" data-m="lin_pos">Lineam. (+)</button><button class="cam ativo" data-m="lin_neg">Lineam. (−)</button></div>
  <div class="grupo c-camera"><label>Câmera</label><button class="cm" data-c="-1.25,-1.45,0.95">Oblíqua</button><button class="cm" data-c="0,-0.01,2.2">Planta</button><button class="cm" data-c="0,-2,0.25">Perfil O→L</button><button class="cm" data-c="-2,0,0.25">Perfil S→N</button></div>
@@ -1017,6 +1019,23 @@ document.querySelectorAll('.tex').forEach(function(b) {{ b.onclick = function() 
 document.querySelectorAll('.cam').forEach(function(b) {{ b.onclick = function() {{
   camadasOn[b.dataset.m] = !camadasOn[b.dataset.m]; b.classList.toggle('ativo', camadasOn[b.dataset.m]); aplicar(atual); }}; }});
 document.getElementById('ceixo').onchange = function() {{ CORTE.eixo = this.value; CORTE.frac = parseFloat(document.getElementById('cpos').value) / 100; aplicar(atual); }};
+// Tema (Escuro/Claro): so aparencia. Muda o layout guardado de cada recorte e redesenha os ja criados.
+function aplicarTema(claro) {{
+  document.body.classList.toggle('claro', claro);
+  document.getElementById('t-esc').classList.toggle('ativo', !claro); document.getElementById('t-cla').classList.toggle('ativo', claro);
+  var t = claro ? {{paper: '{v.MARCA_CINZA_CLARO}', cena: '#FFFFFF', txt: '{v.MARCA_NAVY}', grade: '#D0D0D8', leg: 'rgba(255,255,255,0.85)'}}
+                : {{paper: '{v.MARCA_NAVY}', cena: '#0C2945', txt: '{v.MARCA_CINZA_CLARO}', grade: '#2A4663', leg: 'rgba(12,41,69,0.8)'}};
+  var patch = {{paper_bgcolor: t.paper, 'font.color': t.txt, 'legend.bgcolor': t.leg, 'legend.font.color': t.txt}};
+  ['xaxis', 'yaxis', 'zaxis'].forEach(function(e) {{ patch['scene.' + e + '.backgroundcolor'] = t.cena; patch['scene.' + e + '.gridcolor'] = t.grade; patch['scene.' + e + '.zerolinecolor'] = t.grade; patch['scene.' + e + '.color'] = t.txt; }});
+  Object.keys(FIGS).forEach(function(c) {{
+    var L = FIGS[c].layout; L.paper_bgcolor = t.paper; (L.font = L.font || {{}}).color = t.txt;
+    L.legend = L.legend || {{}}; L.legend.bgcolor = t.leg; (L.legend.font = L.legend.font || {{}}).color = t.txt;
+    ['xaxis', 'yaxis', 'zaxis'].forEach(function(e) {{ var a = L.scene[e]; a.backgroundcolor = t.cena; a.gridcolor = t.grade; a.zerolinecolor = t.grade; a.color = t.txt; }});
+  }});
+  document.querySelectorAll('.plot.js-plotly-plot').forEach(function(g) {{ Plotly.relayout(g, patch); }});
+}}
+document.getElementById('t-esc').onclick = function() {{ aplicarTema(false); }};
+document.getElementById('t-cla').onclick = function() {{ aplicarTema(true); }};
 document.querySelectorAll('.cx').forEach(function(b) {{ b.onclick = function() {{
   var sel = document.getElementById('ceixo'); sel.value = b.dataset.v; sel.onchange();
   document.querySelectorAll('.cx').forEach(function(x) {{ x.classList.toggle('ativo', x === b); }});
