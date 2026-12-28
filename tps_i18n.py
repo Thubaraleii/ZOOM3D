@@ -125,7 +125,7 @@ JS = r"""
   var box = document.createElement('div'); box.id = 'tps-i18n-box'; box.className = 'noi18n';
   box.style.cssText = 'position:fixed;top:' + (CFG.top || 10) + 'px;right:' + (CFG.right || 72) + 'px;z-index:2147483000;display:flex;gap:6px;font:600 12px Inter,Montserrat,Arial,sans-serif';
   var st = document.createElement('style');
-  st.textContent = '#tps-i18n-box button{background:rgba(7,23,41,.94);color:#F1F5F9;border:1px solid ' + CFG.acc + ';border-radius:6px;padding:5px 10px;font:inherit;cursor:pointer;line-height:1.2}' +
+  st.textContent = '#tps-i18n-box button{background:rgba(7,23,41,.94);color:#F1F5F9;border:1px solid ' + CFG.acc + ';border-radius:6px;padding:5px 10px;min-height:28px;min-width:28px;font:inherit;cursor:pointer;line-height:1.2}' +
     '#tps-i18n-box button:hover{background:' + CFG.acc + ';color:#071729}' + (CFG.css || '');
   document.head.appendChild(st);
   var bLang = document.createElement('button'), bHub = null;
@@ -217,13 +217,47 @@ JS = r"""
 """
 
 
+JS_TEMA = r"""
+// Lembra o tema (Escuro/Claro) entre as telas: acha o grupo "Tema"/"Theme" (rotulo + 2 botoes), grava a escolha
+// em localStorage ('tps_tema') e, ao abrir a tela, repete o clique em "Claro" se esta foi a ultima escolha.
+(function () {
+  var K = 'tps_tema', feito = false, t0 = Date.now();
+  function ler() { try { return localStorage.getItem(K); } catch (e) { return null; } }
+  function gravar(v) { try { localStorage.setItem(K, v); } catch (e) {} }
+  function achar() {
+    var els = document.querySelectorAll('label,span');
+    for (var i = 0; i < els.length; i++) {
+      var t = (els[i].textContent || '').trim().toLowerCase();
+      if (t !== 'tema' && t !== 'theme') continue;
+      var bs = els[i].parentElement ? els[i].parentElement.querySelectorAll('button') : [];
+      if (bs.length >= 2) return bs;
+    }
+    return null;
+  }
+  function ligado(b) { return b.classList.contains('ativo') || b.classList.contains('on'); }
+  function pronto() { return typeof Plotly === 'undefined' || document.querySelector('.js-plotly-plot'); }
+  function tentar() {
+    if (feito) return;
+    var bs = achar();
+    if (!bs || !pronto()) { if (Date.now() - t0 < 25000) setTimeout(tentar, 400); return; }
+    feito = true;
+    bs[0].addEventListener('click', function () { gravar('escuro'); });
+    bs[1].addEventListener('click', function () { gravar('claro'); });
+    if (ler() === 'claro' && !ligado(bs[1])) setTimeout(function () { bs[1].click(); }, 600);
+    if (ler() === 'escuro' && !ligado(bs[0]) && ligado(bs[1])) setTimeout(function () { bs[0].click(); }, 600);
+  }
+  if (document.readyState === 'complete') tentar(); else window.addEventListener('load', tentar);
+})();
+"""
+
+
 def _bloco(hub, acc, right, top, css, anchor=None, info=None):
     cfg = dict(hub=hub, acc=acc, right=right, top=top, css=css, anchor=anchor, info=info)
     js = (JS.replace("__CFG__", json.dumps(cfg, ensure_ascii=False))
             .replace("__DICT__", json.dumps(DICT, ensure_ascii=False))
             .replace("__FRAG__", json.dumps(FRAG, ensure_ascii=False))
             .replace("__RX__", json.dumps(RX, ensure_ascii=False)))
-    return f"{INI}<script>{js}</script>{FIM}"
+    return f"{INI}<script>{js}</script><script>{JS_TEMA}</script>{FIM}"
 
 
 def injetar(caminho, hub=HUB_TPS, acc="#13BBE6", right=72, top=10, css="", anchor=None):

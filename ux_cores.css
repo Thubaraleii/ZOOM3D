@@ -9,8 +9,14 @@
 .c-tempo   { --c:#ffb454; }   /* animacao, etapas, velocidade */
 .c-analise { --c:#e3eaf2; }   /* paineis de analise (rosetas, estatisticas) */
 .c-link    { --c:#8fa3b8; }   /* leva para outra pagina */
-.grupo[class*="c-"] > label::before { content:''; display:inline-block; width:8px; height:8px; border-radius:2px; background:var(--c); margin-right:5px; vertical-align:baseline; opacity:1; }
-.grupo[class*="c-"] > label { opacity:.85; }
+.grupo[class*="c-"] > label:first-child::before { content:''; display:inline-block; width:8px; height:8px; border-radius:2px; background:var(--c); margin-right:5px; vertical-align:baseline; opacity:1; }
+.grupo[class*="c-"] > label:first-child { opacity:.85; }
 .grupo[class*="c-"] button, .grupo[class*="c-"] select { background:transparent; color:var(--c); border:1.5px solid var(--c); }
 .grupo[class*="c-"] button.ativo { background:var(--c); color:#04121f; font-weight:600; }
 .grupo.c-link button { border-style:dashed; }
+.grupo[class*="c-"] a.bt { background:transparent; color:var(--c); border:1.5px solid var(--c); }
+.grupo.c-link a.bt { border-style:dashed; }
+/* tema claro das paginas que tem (body.claro): mesmas familias, mais escuras para contrastar com fundo claro */
+body.claro .c-camadas { --c:#0a7fa3; } body.claro .c-fundo { --c:#6a56d6; } body.claro .c-camera { --c:#4a6d8f; }
+body.claro .c-corte { --c:#c2336f; } body.claro .c-tempo { --c:#b36b00; } body.claro .c-analise { --c:#3a4a5c; } body.claro .c-link { --c:#5b6b7c; }
+body.claro .grupo[class*="c-"] button.ativo { color:#fff; }
