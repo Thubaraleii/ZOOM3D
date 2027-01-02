@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="pt-br"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITULO}} — cubo de detalhe — Taió Plumbing System</title>
+<link rel="icon" type="image/png" href="../assets/favicon.png?v=2"><link rel="shortcut icon" href="../assets/favicon.ico?v=2">
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
+<style>
+ :root { --bg:#071729; --painel:#0C2945; --txt:#F1F5F9; --ac:#13BBE6; --cinza:#71869A; }
+ * { box-sizing:border-box; }
+ html,body { margin:0; height:100%; overflow:hidden; background:var(--bg); color:var(--txt); font:13px/1.4 Inter,Segoe UI,Arial,sans-serif; }
+ body { display:flex; flex-direction:column; }
+ #barra { display:flex; flex-wrap:wrap; gap:8px 18px; align-items:center; padding:9px 14px; background:var(--painel); border-bottom:2px solid var(--ac); }
+ h1 { font:700 15px Montserrat,Inter,Arial,sans-serif; margin:0; } h1 b { color:var(--ac); }
+ .g { display:flex; flex-wrap:wrap; gap:5px; align-items:center; }
+ .g span { font-size:10px; letter-spacing:.07em; text-transform:uppercase; color:var(--cinza); margin-right:2px; }
+ button, select, a.bt { background:var(--bg); color:var(--txt); border:1px solid var(--ac); border-radius:6px; padding:5px 11px; font:inherit; font-size:12px; cursor:pointer; text-decoration:none; }
+ button.on { background:var(--ac); color:var(--bg); font-weight:600; }
+ button:disabled { opacity:.4; cursor:default; }
+/*UX_CORES*/
+ #cena { position:relative; flex:1; min-height:0; background:#0b1626; }
+ body.claro #cena { background:#e9eef5; }
+ canvas { display:block; touch-action:none; cursor:grab; }
+ .caixa { position:absolute; background:rgba(7,23,41,.92); border:1px solid var(--ac); border-radius:8px; padding:10px 12px; font-size:12px; }
+ body.claro .caixa { background:rgba(255,255,255,.94); color:#071729; box-shadow:0 2px 10px rgba(0,0,0,.15); }
+ #legenda { left:12px; bottom:12px; width:min(340px, calc(100% - 24px)); max-height:calc(100% - 24px); overflow:auto; }
+ #legenda h2 { font-size:11px; letter-spacing:.07em; text-transform:uppercase; color:var(--ac); margin:0 0 6px; }
+ body.claro #legenda h2 { color:#0a7fa3; }
+ #legenda .it { display:flex; align-items:center; gap:8px; min-height:22px; }
+ #legenda .it i { flex:none; width:22px; height:14px; border:1px solid #000; border-radius:2px; }
+ #legenda .it i.disco { width:14px; border-radius:50%; }
+ #legenda .nota { font-size:11px; margin-top:7px; border-top:1px solid #24486b; padding-top:6px; color:#c3d0dd; }
+ body.claro #legenda .nota { color:#3a4a5c; border-color:#c8d0dc; }
+ #legenda .aviso { font-size:11.5px; margin-bottom:8px; padding:6px 8px; border-left:3px solid #ffb454; background:rgba(255,180,84,.12); border-radius:3px; }
+ #info { margin-top:auto; flex:0 1 auto; max-height:55%; overflow:auto; font-size:11px; color:#c3d0dd; }
+ #info summary { cursor:pointer; font-weight:600; min-height:28px; display:flex; align-items:center; color:var(--ac); }
+ body.claro #info { color:#3a4a5c; }
+ #dir { position:absolute; right:12px; top:62px; bottom:12px; width:min(330px, calc(100% - 24px)); display:flex; flex-direction:column; gap:8px; pointer-events:none; }
+ #dir > * { position:static; pointer-events:auto; }
+ #hip { overflow:auto; flex:0 1 auto; min-height:60px; }
+ #hip summary { cursor:pointer; font-weight:600; min-height:28px; display:flex; align-items:center; color:#ffb454; }
+ body.claro #hip summary { color:#b36b00; }
+ #hip .faixa { display:flex; justify-content:space-between; margin:7px 0 0; } #hip .faixa b { font-weight:600; }
+ #hip input[type=range] { width:100%; height:28px; margin:0; accent-color:#ffb454; }
+ #hip .nota { font-size:11px; color:#9FB1C2; margin:6px 0; } body.claro #hip .nota { color:#4a5a6c; }
+ #hip button { width:100%; min-height:28px; margin-top:6px; }
+ #norte { position:absolute; right:14px; top:12px; width:46px; height:46px; pointer-events:none; }
+ #carregando { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-weight:600; text-align:center; padding:20px; }
+ .rot { position:absolute; font-size:11px; background:rgba(7,23,41,.85); color:#F1F5F9; padding:1px 6px; border-radius:3px; pointer-events:none; white-space:nowrap; border:1px solid #3a6488; }
+ body.claro .rot { background:rgba(255,255,255,.9); color:#071729; }
+ #hud { position:absolute; left:12px; top:10px; font-size:11.5px; opacity:.85; pointer-events:none; }
+ [hidden] { display:none !important; }
+ @media (max-width:700px) { #info, #hip { display:none; } .g span { display:none; } }
+</style></head><body>
+<div id="barra"><h1><b>{{TITULO}}</b> — cubo geológico interpretado</h1>
+ <div id="tps-slot"></div>
+ <div class="g c-fundo" id="fundo"><span>Fundo</span><button data-f="lito" class="on" title="Litologia mapeada: vermelho = soleira; bege = sedimentar">Litologia</button><button data-f="orto" title="Ortofoto do drone">Ortofoto</button></div>
+ <div class="g c-fundo"><span>Exagero vertical</span><select id="exag" title="Exagero vertical (1x = escala real)" aria-label="Exagero vertical"><option value="1">1×</option><option value="1.5" selected>1,5× (padrão)</option><option value="2">2×</option><option value="3">3×</option><option value="5">5×</option></select></div>
+ <div class="g c-fundo" id="tema"><span>Tema</span><button id="t-esc" class="on">Escuro</button><button id="t-cla">Claro</button></div>
+ <div class="g c-camadas" id="camadas"><span>Camadas</span><button data-c="terreno" class="on" title="Terreno e solo. Desligue para ver a soleira por dentro.">Terreno / solo</button><button data-c="soleira" class="on" title="Corpo da soleira (topo e base). Forma em profundidade presumida.">Corpo da soleira</button><button data-c="paredes" class="on" title="Paredes e base do cubo">Paredes do cubo</button></div>
+ <div class="g c-camera" id="vistas"><span>Câmera</span><button data-v="obl">Oblíqua</button><button data-v="pla">Planta</button><button data-v="ol">Perfil O→L</button><button data-v="sn">Perfil S→N</button><button data-v="baixo" title="Olha por baixo: mostra a base da soleira">Por baixo</button><button id="girar">Girar</button></div>
+ <div class="g c-analise"><span>Painel</span><button id="bleg" class="on">Legenda</button><button id="bhip" title="Valores presumidos (espessura, cobertura, mergulho do contato) que você pode ajustar">Hipóteses</button></div>
+ <div class="g c-link"><span>Outras páginas</span><a class="bt" href="../zooms_3d_taio.html">Zoom 3D ↗</a></div>
+</div>
+<div id="cena">
+ <div id="carregando">Carregando o cubo…</div>
+ <div id="hud"></div>
+ <svg id="norte" viewBox="0 0 46 46" aria-label="Norte"><g id="nseta"><path d="M23 4 L31 30 L23 25 L15 30 Z" fill="#ff6fa8" stroke="#fff" stroke-width="1.2"/><text x="23" y="44" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" stroke="#071729" stroke-width="2" paint-order="stroke">N</text></g></svg>
+ <div id="legenda" class="caixa">
+  <h2>{{TITULO}}</h2>
+  <div class="aviso">Interpretado: só o contato que aflora vem do mapa. Espessura da soleira, cobertura sedimentar e mergulho do contato em profundidade são presumidos.</div>
+  <div class="it"><i style="background:#A63D2F"></i>Soleira (mapeada; em profundidade, presumida)</div>
+  <div class="it"><i style="background:#D6C79A"></i>Sedimentar (cobertura sobre a soleira)</div>
+  <div class="it"><i style="background:#9C8F68"></i>Sedimentar abaixo da soleira (presumido)</div>
+ </div>
+ <div id="dir"><details id="hip" class="caixa" open><summary>Parâmetros presumidos</summary><div id="hip-corpo"></div></details>
+ <details id="info" class="caixa"><summary>Dados e ressalvas</summary><div id="nota-dados" style="margin:6px 0"></div><div id="info-corpo"></div></details></div>
+</div>
+<script>window.CUBO = {{DADOS}};</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const D = window.CUBO;
+const { nx, ny, dx, dy } = D;
+const bin = (s, T) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new T(u.buffer); };
+const Z = bin(D.z, Float32Array), DIST = bin(D.d, Float32Array);
+const COR = { sol: 0xA63D2F, sed: 0xD6C79A, sedEsc: 0x9C8F68 };
+const PADRAO = { ...D.padrao }; delete PADRAO.exagero;
+const VIS0 = { terreno: true, soleira: true, paredes: true, legenda: true, hip: false };
+const P = { ...PADRAO, opTerreno: 1 }, vis = { ...VIS0 };
+let modoTopo = 'lito', exag = D.padrao.exagero || 1.5, claro = false, gira = false;
+const CHAVE = 'tps_cfg_cubo_{{CHAVE}}_v1';
+
+// ---------- cena ----------
+const cena = document.getElementById('cena');
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+cena.insertBefore(renderer.domElement, cena.firstChild);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, 1, 1, 20000);
+const controles = new OrbitControls(camera, renderer.domElement);
+controles.enableDamping = false;      // sem inércia: a página só renderiza quando algo muda
+scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+const sol = new THREE.DirectionalLight(0xffffff, 1.1); sol.position.set(-1, 2, 1); scene.add(sol);
+const grupo = new THREE.Group(); scene.add(grupo);
+
+const W = nx * dx, H = ny * dy;
+let zMin = Infinity, zMax = -Infinity;
+for (const v of Z) { if (v < zMin) zMin = v; if (v > zMax) zMax = v; }
+const zRef = (zMin + zMax) / 2, R = Math.max(W, H);
+const X = (j) => (j + 0.5) * dx, S = (i) => (i + 0.5) * dy;          // x = leste, z = sul (norte em -z), y = cima
+const altTerreno = (x, s) => { const j = Math.min(nx - 1, Math.max(0, Math.round(x / dx - 0.5))), i = Math.min(ny - 1, Math.max(0, Math.round(s / dy - 0.5))); return Z[i * nx + j] - zRef; };
+
+// terreno (fixo)
+const idx = [];
+for (let i = 0; i < ny - 1; i++) for (let j = 0; j < nx - 1; j++) { const a = i * nx + j, b = a + 1, c = a + nx, d = c + 1; idx.push(a, c, b, b, c, d); }
+const indice = new (nx * ny > 65535 ? Uint32Array : Uint16Array)(idx);
+const uv = new Float32Array(nx * ny * 2), posT = new Float32Array(nx * ny * 3);
+for (let i = 0, k = 0; i < ny; i++) for (let j = 0; j < nx; j++, k++) { uv[k * 2] = (j + 0.5) / nx; uv[k * 2 + 1] = 1 - (i + 0.5) / ny; posT.set([X(j), Z[k] - zRef, S(i)], k * 3); }
+const geoT = new THREE.BufferGeometry();
+geoT.setAttribute('position', new THREE.BufferAttribute(posT, 3)); geoT.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geoT.setIndex(new THREE.BufferAttribute(indice, 1));
+const carregar = (b64) => new Promise((res) => new THREE.TextureLoader().load(`data:image/jpeg;base64,${b64}`, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; res(t); }));
+const matT = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, transparent: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+const terreno = new THREE.Mesh(geoT, matT); grupo.add(terreno);
+const tex = {};
+Promise.all([carregar(D.lito), carregar(D.orto)]).then(([l, o]) => { tex.lito = l; tex.orto = o; matT.map = tex[modoTopo]; matT.needsUpdate = true; document.getElementById('carregando').hidden = true; desenhar(); });
+
+// corpos
+const mat = (cor, extra = {}) => new THREE.MeshLambertMaterial({ color: cor, side: THREE.DoubleSide, ...extra });
+const topoS = new THREE.Mesh(new THREE.BufferGeometry(), mat(COR.sol, { transparent: true, opacity: 0.95 }));
+const baseS = new THREE.Mesh(new THREE.BufferGeometry(), mat(COR.sol));
+const parCob = new THREE.Mesh(new THREE.BufferGeometry(), mat(COR.sed));
+const parSol = new THREE.Mesh(new THREE.BufferGeometry(), mat(COR.sol));
+const parSed = new THREE.Mesh(new THREE.BufferGeometry(), mat(COR.sedEsc));
+const piso = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshLambertMaterial({ color: 0x6f6648, side: THREE.FrontSide }));   // some quando se olha por baixo
+for (const m of [topoS, baseS]) m.geometry.setIndex(new THREE.BufferAttribute(indice, 1));
+grupo.add(topoS, baseS, parCob, parSol, parSed, piso);
+const posTop = new Float32Array(nx * ny * 3), posBase = new Float32Array(nx * ny * 3);
+topoS.geometry.setAttribute('position', new THREE.BufferAttribute(posTop, 3));
+baseS.geometry.setAttribute('position', new THREE.BufferAttribute(posBase, 3));
+
+function faixa(pontos, baixo, alto) {
+  const p = [];
+  for (let k = 1; k < pontos.length; k++) {
+    const a = pontos[k - 1], b = pontos[k];
+    p.push(a.x, baixo(a), a.s, b.x, baixo(b), b.s, a.x, alto(a), a.s, a.x, alto(a), a.s, b.x, baixo(b), b.s, b.x, alto(b), b.s);
+  }
+  return new Float32Array(p);
+}
+let resumo = {};
+function geometria() {
+  const tg = Math.tan(P.mergulho * Math.PI / 180);
+  const zt = new Float32Array(nx * ny), zb = new Float32Array(nx * ny);
+  let minBase = Infinity;
+  for (let k = 0; k < nx * ny; k++) {
+    const c = Math.min(P.cobertura, DIST[k] * tg);       // cobertura cresce com a distância ao contato, até o máximo
+    zt[k] = Z[k] - c - zRef; zb[k] = zt[k] - P.espessura;
+    if (zb[k] < minBase) minBase = zb[k];
+    posTop.set([X(k % nx), zt[k], S(Math.floor(k / nx))], k * 3);
+    posBase.set([X(k % nx), zb[k], S(Math.floor(k / nx))], k * 3);
+  }
+  const fundo = minBase - P.fundo;
+  for (const g of [topoS.geometry, baseS.geometry]) { g.attributes.position.needsUpdate = true; g.computeVertexNormals(); g.computeBoundingSphere(); }
+  const parede = (it) => it.map(([i, j]) => { const k = i * nx + j; return { x: X(j), s: S(i), zs: Z[k] - zRef, zt: zt[k], zb: zb[k] }; });
+  const lados = [
+    parede(Array.from({ length: nx }, (_, j) => [0, j])), parede(Array.from({ length: ny }, (_, i) => [i, nx - 1])),
+    parede(Array.from({ length: nx }, (_, j) => [ny - 1, nx - 1 - j])), parede(Array.from({ length: ny }, (_, i) => [ny - 1 - i, 0])),
+  ];
+  const junta = (f) => { const as = lados.map(f); const n = as.reduce((s, a) => s + a.length, 0), r = new Float32Array(n); let o = 0; for (const a of as) { r.set(a, o); o += a.length; } return r; };
+  const atribui = (m, pos) => { m.geometry.setAttribute('position', new THREE.BufferAttribute(pos, 3)); m.geometry.computeVertexNormals(); m.geometry.computeBoundingSphere(); };
+  atribui(parSed, junta((l) => faixa(l, () => fundo, (a) => a.zb)));
+  atribui(parSol, junta((l) => faixa(l, (a) => a.zb, (a) => a.zt)));
+  atribui(parCob, junta((l) => faixa(l, (a) => a.zt, (a) => a.zs)));
+  atribui(piso, new Float32Array([0, fundo, 0, 0, fundo, H, W, fundo, 0, W, fundo, 0, 0, fundo, H, W, fundo, H]));
+  resumo = { fundo: fundo + zRef, profundidade: zMax - zRef - fundo };
+}
+
+grupo.position.set(-W / 2, 0, -H / 2);          // centra o cubo na origem (câmera em torno de 0,0,0)
+
+// ---------- desenho sob demanda ----------
+const nseta = document.getElementById('nseta');
+function desenhar() {
+  const p0 = new THREE.Vector3(0, 0, 0).project(camera), p1 = new THREE.Vector3(0, 0, -R * 0.2).project(camera);      // norte = -z
+  const ang = Math.atan2((p1.x - p0.x) * camera.aspect, p1.y - p0.y) * 180 / Math.PI;
+  if (isFinite(ang)) nseta.setAttribute('transform', 'rotate(' + ang + ' 23 23)');
+  renderer.render(scene, camera);
+}
+function aplicar(recalcular) {
+  if (recalcular) geometria();
+  terreno.visible = vis.terreno; topoS.visible = baseS.visible = vis.soleira;
+  parCob.visible = parSol.visible = parSed.visible = piso.visible = vis.paredes;
+  matT.opacity = P.opTerreno; matT.depthWrite = P.opTerreno >= 0.99;
+  grupo.scale.y = exag;
+  document.getElementById('legenda').hidden = !vis.legenda; document.getElementById('hip').hidden = !vis.hip;
+  document.getElementById('hud').textContent = `${Math.round(W)} × ${Math.round(H)} m · relevo ${D.info.z_min}–${D.info.z_max} m · cubo com ${Math.round(resumo.profundidade)} m de profundidade · exagero vertical ${exag.toLocaleString('pt-BR')}×`;
+  desenhar();
+}
+
+// ---------- configuração lembrada ----------
+function lembrar() { try { localStorage.setItem(CHAVE, JSON.stringify({ P, vis, modoTopo, exag, claro })); } catch (e) {} }
+function lerConfig() { try { const c = JSON.parse(localStorage.getItem(CHAVE) || 'null'); if (c) { Object.assign(P, c.P || {}); Object.assign(vis, c.vis || {}); modoTopo = c.modoTopo || modoTopo; exag = c.exag || exag; claro = !!c.claro; } } catch (e) {} }
+
+// ---------- interface ----------
+const botaoDe = (sel, attr) => Array.from(document.querySelectorAll(sel));
+function sincronizar() {
+  botaoDe('#fundo button[data-f]').forEach((b) => b.classList.toggle('on', b.dataset.f === modoTopo));
+  botaoDe('#camadas button').forEach((b) => b.classList.toggle('on', !!vis[b.dataset.c]));
+  document.getElementById('exag').value = String(exag);
+  document.getElementById('bleg').classList.toggle('on', vis.legenda); document.getElementById('bhip').classList.toggle('on', vis.hip);
+  document.getElementById('t-esc').classList.toggle('on', !claro); document.getElementById('t-cla').classList.toggle('on', claro);
+  document.body.classList.toggle('claro', claro); renderer.setClearColor(claro ? 0xe9eef5 : 0x0b1626, 1);
+  painelHip();
+}
+botaoDe('#fundo button[data-f]').forEach((b) => b.onclick = () => { modoTopo = b.dataset.f; if (tex[modoTopo]) { matT.map = tex[modoTopo]; matT.needsUpdate = true; } sincronizar(); lembrar(); aplicar(false); });
+botaoDe('#camadas button').forEach((b) => b.onclick = () => { vis[b.dataset.c] = !vis[b.dataset.c]; sincronizar(); lembrar(); aplicar(false); });
+document.getElementById('exag').onchange = (e) => { exag = parseFloat(e.target.value); lembrar(); aplicar(false); };
+document.getElementById('t-esc').onclick = () => { claro = false; sincronizar(); lembrar(); desenhar(); };
+document.getElementById('t-cla').onclick = () => { claro = true; sincronizar(); lembrar(); desenhar(); };
+document.getElementById('bleg').onclick = () => { vis.legenda = !vis.legenda; sincronizar(); lembrar(); aplicar(false); };
+document.getElementById('bhip').onclick = () => { vis.hip = !vis.hip; sincronizar(); lembrar(); aplicar(false); };
+
+function painelHip() {
+  const c = document.getElementById('hip-corpo'); c.textContent = '';
+  const controle = (rotulo, min, max, passo, chave, unidade, recalcula = true) => {
+    const sel = document.createElement('b'); const r = document.createElement('input'); Object.assign(r, { type: 'range', min, max, step: passo, value: P[chave] });
+    const mostra = () => { sel.textContent = `${(+P[chave]).toLocaleString('pt-BR')} ${unidade}`.trim(); };
+    r.oninput = () => { P[chave] = +r.value; mostra(); aplicar(recalcula); }; r.onchange = lembrar; mostra();
+    const f = document.createElement('div'); f.className = 'faixa'; const s = document.createElement('span'); s.textContent = rotulo; f.append(s, sel); c.append(f, r);
+  };
+  controle('Espessura da soleira', 5, 100, 1, 'espessura', 'm');
+  controle('Cobertura sedimentar máx.', 0, 60, 1, 'cobertura', 'm');
+  controle('Mergulho do contato', 1, 60, 1, 'mergulho', '°');
+  controle('Fundo abaixo da soleira', 0, 100, 5, 'fundo', 'm');
+  controle('Opacidade do terreno', 0.15, 1, 0.05, 'opTerreno', '', false);
+  const n = document.createElement('div'); n.className = 'nota'; n.textContent = 'Todos os valores acima são presumidos: não foram medidos em profundidade.'; c.append(n);
+  const b = document.createElement('button'); b.textContent = 'Restaurar padrão'; b.onclick = () => { Object.assign(P, PADRAO, { opTerreno: 1 }); Object.assign(vis, VIS0); exag = D.padrao.exagero || 1.5; sincronizar(); lembrar(); aplicar(true); }; c.append(b);
+}
+
+function vista(tipo) {
+  const dirs = { obl: [-0.2, 0.7, 0.9], pla: [0, 1, 0.001], ol: [0, 0.18, 1.7], sn: [-1.7, 0.18, 0], baixo: [-0.2, -0.7, 0.9] };
+  const alt = (zMax - zMin) * exag + P.espessura * exag, raio = 0.5 * Math.hypot(W, H, alt);
+  const fov = Math.min(camera.fov, 2 * Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect) * 180 / Math.PI) * Math.PI / 180;
+  const dist = raio / Math.sin(fov / 2) * 1.05;
+  controles.target.set(0, -(resumo.profundidade || 40) * exag * 0.15, 0);
+  camera.position.copy(controles.target).addScaledVector(new THREE.Vector3(...dirs[tipo]).normalize(), dist);
+  controles.update(); desenhar();
+}
+botaoDe('#vistas button[data-v]').forEach((b) => b.onclick = () => vista(b.dataset.v));
+document.getElementById('girar').onclick = (e) => { gira = !gira; e.target.classList.toggle('on', gira); controles.autoRotate = gira; controles.autoRotateSpeed = 1.5; if (gira) laco(); };
+function laco() { if (!gira) return; controles.update(); requestAnimationFrame(laco); }
+function ajustar() { const w = cena.clientWidth, h = cena.clientHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); desenhar(); }
+addEventListener('resize', ajustar);
+controles.addEventListener('change', desenhar);
+
+document.getElementById('nota-dados').textContent = D.resumo + ' ' + D.nota_dados;
+document.getElementById('info-corpo').innerHTML = D.info_html;
+lerConfig(); geometria(); sincronizar(); ajustar(); vista('obl'); aplicar(true);
+window.__cubo = { P, vis, aplicar, vista, camera, controles };
+</script>
+</body></html>

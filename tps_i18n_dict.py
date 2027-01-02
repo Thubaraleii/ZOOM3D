@@ -385,6 +385,11 @@ DICT.update({
     'Do Irati às intrusões': 'From the Irati to the intrusions',
     'Ainda unidos à África, os terrenos de Taió derivam para o norte.': 'Still joined to Africa, the Taió terrain drifts northwards.',
     'Das intrusões até hoje': 'From the intrusions to today',
+    'Província Magmática do Atlântico Central (CAMP)': 'Central Atlantic Magmatic Province (CAMP)',
+    'Magmatismo de ~201 Ma, na região do futuro Atlântico Central. Poligonais desenhadas pelo autor.': 'Magmatism at ~201 Ma, in the region of the future Central Atlantic. Polygons drawn by the author.',
+    'Do Irati ao CAMP': 'From the Irati to the CAMP',
+    'Do CAMP ao Paraná–Etendeka': 'From the CAMP to Paraná–Etendeka',
+    'Do Paraná–Etendeka até hoje': 'From Paraná–Etendeka to today',
     'O Atlântico Sul se abre e Etendeka se afasta.': 'The South Atlantic opens and Etendeka moves away.',
 })
 
@@ -666,3 +671,119 @@ DICT.update({
 })
 
 DICT.update({"Botões": "Buttons"})
+
+DICT.update({
+    "Modelo hipotético de colocação — Taió": "Hypothetical emplacement model — Taió",
+    "Modelo hipotético de colocação": "Hypothetical emplacement model",
+    "Esquema em blocos da colocação das intrusivas de Taió (Alto-Ti e Baixo-Ti) e da abertura do Atlântico Sul, resumindo os últimos ~200 milhões de anos até a posição atual.":
+        "Block scheme of the emplacement of the Taió intrusives (High-Ti and Low-Ti) and of the opening of the South Atlantic, summarising the last ~200 million years up to the present position.",
+    "Baixar": "Download",
+    "Hipótese de trabalho.": "Working hypothesis.",
+    "Esquemático, sem escala. A ordem entre os pulsos (Alto-Ti corta Baixo-Ti), a câmara do Alto-Ti mais funda que a do Baixo-Ti e os volumes relativos não têm observação de campo que os confirme.":
+        "Schematic, not to scale. The order between pulses (High-Ti cuts Low-Ti), the High-Ti chamber being deeper than the Low-Ti chamber and the relative volumes have no field observation to confirm them.",
+    "Quatro blocos esquemáticos: pacote sedimentar e câmaras; Baixo-Ti; Alto-Ti cortando o Baixo-Ti; erosão e situação atual, com seções da abertura do Atlântico Sul ao lado de cada bloco":
+        "Four schematic blocks: sedimentary pile and chambers; Low-Ti; High-Ti cutting the Low-Ti; erosion and present-day situation, with sections of the South Atlantic opening beside each block",
+    "Modelo hipotético de colocação ↗": "Hypothetical emplacement model ↗",
+    "Figura esquemática em quatro blocos: pacote sedimentar e câmaras, Baixo-Ti, Alto-Ti cortando o Baixo-Ti e erosão, com a abertura do Atlântico Sul resumida nos últimos ~200 Ma. A ordem de corte é uma hipótese de trabalho.":
+        "Schematic figure in four blocks: sedimentary pile and chambers, Low-Ti, High-Ti cutting the Low-Ti and erosion, with the opening of the South Atlantic summarised over the last ~200 Ma. The cutting order is a working hypothesis.",
+})
+
+DICT.update({
+    "Modelo de colocação ↗": "Emplacement model ↗",
+    "Bloco 3D do modelo hipotético de colocação, com a abertura do Atlântico Sul nos últimos ~200 Ma (hipótese de trabalho)":
+        "3D block of the hypothetical emplacement model, with the opening of the South Atlantic over the last ~200 Ma (working hypothesis)",
+})
+
+# ---- Bela Vista · dedos de soleira (cubos\dedos_belavista.html) ----
+DICT.update({
+    "Bela Vista · dedos de soleira — Taió Plumbing System": "Bela Vista · sill fingers — Taió Plumbing System",
+    "— dedos de soleira": "— sill fingers",
+    "Bela Vista · dedos de soleira": "Bela Vista · sill fingers",
+    "Ortofoto do drone": "Drone orthophoto",
+    "Ortofoto com os contatos desenhados no campo: vermelho = soleira, amarelo = sedimentar": "Orthophoto with the contacts drawn in the field: red = sill, yellow = sedimentary",
+    "Litologia interpretada: vermelho = soleira aflorante; bege = coberto pelo resto sedimentar": "Interpreted lithology: red = outcropping sill; beige = covered by the sedimentary remnant",
+    "Ortofoto + contatos de campo": "Orthophoto + field contacts",
+    "1,5× (padrão)": "1.5× (default)",
+    "Terreno / solo": "Terrain / soil",
+    "Terreno e solo. Desligue para ver a soleira por dentro.": "Terrain and soil. Turn off to see the sill from inside.",
+    "Soleira (finger)": "Sill (finger)",
+    "Corpo da soleira (o finger), entre as duas linhas do campo. Forma em profundidade presumida.": "Sill body (the finger), between the two field lines. Shape at depth is presumed.",
+    "Paredes do cubo": "Cube walls",
+    "Paredes e base do cubo": "Cube walls and base",
+    "Atitudes": "Attitudes",
+    "Atitudes medidas em campo (discos no terreno)": "Attitudes measured in the field (discs on the terrain)",
+    "Rótulos": "Labels",
+    "Rótulos de campo": "Field labels",
+    "Por baixo": "From below",
+    "Olha por baixo: mostra a base do finger": "Looks from below: shows the base of the finger",
+    "Hipóteses": "Assumptions",
+    "Valores presumidos (espessura, solo, camada de referência) que você pode ajustar": "Assumed values (thickness, soil, reference layer) that you can adjust",
+    "Hipóteses presumidas": "Assumed parameters",
+    "Interpretado: só o afloramento, os traços e as atitudes vêm do campo. A forma em profundidade, a espessura e a cobertura sedimentar são presumidas.":
+        "Interpreted: only the outcrop, the traces and the attitudes come from the field. The shape at depth, the thickness and the sedimentary cover are assumed.",
+    "Soleira aflorante (fácies cinzentas e pontos marcados no campo)": "Outcropping sill (grey facies and points marked in the field)",
+    "Soleira sob o solo: clara = fina, escura = grossa": "Sill under the soil: light = thin, dark = thick",
+    "Resto sedimentar sobre o finger (solo)": "Sedimentary remnant over the finger (soil)",
+    "Sedimentar encaixante": "Host sedimentary rock",
+    "Camada sedimentar de referência (plana, presumida)": "Reference sedimentary layer (flat, assumed)",
+    "Atitude medida: soleira": "Measured attitude: sill",
+    "sedimentar": "sedimentary",
+    "Dados e ressalvas": "Data and caveats",
+    "Relevo do drone": "Drone relief",
+    "Espessura máx. do finger": "Max. finger thickness",
+    "Afinamento nas bordas da faixa": "Thinning at the strip edges",
+    "Solo onde a soleira aflora": "Soil where the sill crops out",
+    "Resto sedimentar sobre o finger": "Sedimentary remnant over the finger",
+    "Camada de referência": "Reference layer",
+    "Opacidade do terreno": "Terrain opacity",
+    "Todos os valores acima são presumidos: não foram medidos em profundidade.": "All values above are assumed: they were not measured at depth.",
+    "ITC-42 · pedreira 8 m de altura, lóbulos inflados (dado de campo)": "ITC-42 · quarry 8 m high, inflated lobes (field data)",
+    "ITC-43 · pedreira 9 m, topo convexo (dado de campo)": "ITC-43 · quarry 9 m, convex top (field data)",
+    "Cava com lago": "Pit with lake",
+    "2º morro cinza: face norte com soleira (traço de campo, posição aproximada)": "2nd grey hill: north face with sill (field trace, approximate position)",
+    "Perfil O→L": "Profile W→E",
+})
+RX.extend([
+    [r"^(\d+) × (\d+) m · relevo ([\d.]+)–([\d.]+) m · cubo com (\d+) m de profundidade · exagero vertical ([\d,]+)×$", "", "$1 × $2 m · relief $3–$4 m · cube $5 m deep · vertical exaggeration $6×"],
+    [r"^Campo no recorte: (\d+) atitudes de soleira \(mergulho médio (\d+)°, (\d+)–(\d+)°\) e (\d+) de sedimentar \(mergulho médio (\d+)°\)\. ", "",
+     "Field data in the crop: $1 sill attitudes (mean dip $2°, $3–$4°) and $5 sedimentary ($6° mean dip). "],
+    [r"^(\d+) m$", "", "$1 m"],
+])
+FRAG.extend([
+    ["Rumo lido pela regra da mão direita (suposta, não registrada no banco). As pedreiras de 8–9 m dão a espessura mínima observada. Os traços de campo (3D) foram registrados na ortofoto por feições comuns: posição aproximada nas paredes íngremes; o vermelho do morro cinza foi desenhado só na face norte. A soleira fica só na faixa entre as duas linhas do campo (prolongada nas pontas); fora dela o cubo é sedimentar. Dentro da faixa ela está coberta pelo resto sedimentar e só aflora nas fácies cinzentas (segmentadas da ortofoto por cor, em janelas escolhidas) e onde o campo marcou vermelho.",
+     "Strike read by the right-hand rule (assumed, not recorded in the database). The 8–9 m quarries give the minimum observed thickness. The field traces (3D) were registered on the orthophoto by common features: approximate position on steep walls; the red on the grey hill was drawn only on the north face. The sill lies only in the strip between the two field lines (extended at the ends); outside it the cube is sedimentary. Inside the strip it is covered by the sedimentary remnant and crops out only in the grey facies (segmented from the orthophoto by colour, in chosen windows) and where the field marked red."],
+    ["Contatos do mapa: lito_detalhe (MyProject.gdb) + traços.", "Map contacts: lito_detalhe (MyProject.gdb) + traces."],
+    ["Origem (NW): ", "Origin (NW): "],
+])
+DICT.update({
+    "Bela Vista · dedos ↗": "Bela Vista · fingers ↗",
+    "Bela Vista: dedos (fingers) de soleira cobertos pelo resto sedimentar, com contatos e atitudes de campo": "Bela Vista: sill fingers covered by the sedimentary remnant, with field contacts and attitudes",
+})
+# ---- Setor Norte (cubos\cubo_norte.html) ----
+DICT.update({
+    "Setor Norte (pedreira) — cubo de detalhe — Taió Plumbing System": "North Sector (quarry) — detail cube — Taió Plumbing System",
+    "— cubo geológico interpretado": "— interpreted geological cube",
+    "Setor Norte (pedreira)": "North Sector (quarry)",
+    "Litologia mapeada: vermelho = soleira; bege = sedimentar": "Mapped lithology: red = sill; beige = sedimentary",
+    "Corpo da soleira": "Sill body",
+    "Corpo da soleira (topo e base). Forma em profundidade presumida.": "Sill body (top and base). Shape at depth is assumed.",
+    "Olha por baixo: mostra a base da soleira": "Looks from below: shows the base of the sill",
+    "Valores presumidos (espessura, cobertura, mergulho do contato) que você pode ajustar": "Assumed values (thickness, cover, contact dip) that you can adjust",
+    "Parâmetros presumidos": "Assumed parameters",
+    "Interpretado: só o contato que aflora vem do mapa. Espessura da soleira, cobertura sedimentar e mergulho do contato em profundidade são presumidos.": "Interpreted: only the outcropping contact comes from the map. Sill thickness, sedimentary cover and contact dip at depth are assumed.",
+    "Soleira (mapeada; em profundidade, presumida)": "Sill (mapped; at depth, assumed)",
+    "Sedimentar (cobertura sobre a soleira)": "Sedimentary (cover over the sill)",
+    "Sedimentar abaixo da soleira (presumido)": "Sedimentary below the sill (assumed)",
+    "Espessura da soleira": "Sill thickness",
+    "Cobertura sedimentar máx.": "Max. sedimentary cover",
+    "Mergulho do contato": "Contact dip",
+    "Fundo abaixo da soleira": "Depth below the sill",
+})
+FRAG.extend([
+    ["Soleira a leste e sedimentar a oeste, separadas pelo contato vetorizado.", "Sill to the east and sedimentary to the west, separated by the digitized contact."],
+    ["Contato do mapa: lito_detalhe (MyProject.gdb). Relevo: ", "Map contact: lito_detalhe (MyProject.gdb). Relief: "],
+    ["drone no chão aberto + curvas de nível sob a mata", "drone on open ground + contour lines under the forest"],
+    ["DTM do ODM (a vegetação não foi toda removida)", "ODM DTM (vegetation not fully removed)"],
+    ["% do cubo é soleira aflorante. Cobertura = menor entre a espessura máx. e (distância ao contato × tan do mergulho). Soleira com espessura constante.", "% of the cube is outcropping sill. Cover = the smaller of the max. thickness and (distance to the contact × tan of the dip). Sill of constant thickness."],
+])
+DICT.update({"Restaurar padrão": "Restore defaults"})

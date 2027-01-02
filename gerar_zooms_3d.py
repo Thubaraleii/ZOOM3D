@@ -63,8 +63,8 @@ HORST_SHP = BANCO / "dados_base" / "horst.shp"
 # duas paginas: o Zoom 3D com os recortes de detalhe (A, B, C e o Dominio sul D); o Horst (escala maior, modelo esquematico) sozinho numa pagina propria
 PAGINAS = {
     "detalhe": dict(chaves=["A", "B", "C", "D"], out=OUT_HTML, titulo="Zoom 3D", h1="<b>Zoom 3D</b> — Taió · detalhe",
-                    extra='<div class="grupo c-link"><label>Cubos (drone)</label><a href="cubos/cubo_belavista.html"><button type="button" title="Cubo geológico interpretado sobre o relevo do drone — Bela Vista">Bela Vista ↗</button></a>'
-                          '<a href="cubos/cubo_norte.html"><button type="button" title="Cubo geológico interpretado sobre o relevo do drone — Setor Norte (pedreira)">Setor Norte ↗</button></a></div>'
+                    extra='<div class="grupo c-link"><label>Cubos (drone)</label>'
+                          '<a href="cubos/dedos_belavista.html"><button type="button" title="Bela Vista: dedos (fingers) de soleira cobertos pelo resto sedimentar, com contatos e atitudes de campo">Bela Vista · dedos ↗</button></a><a href="cubos/cubo_norte.html"><button type="button" title="Cubo geológico interpretado sobre o relevo do drone — Setor Norte (pedreira)">Setor Norte ↗</button></a></div>'
                           '<div class="grupo c-link"><label>Cubos (geofísica)</label><a href="cubos/geof_central.html"><button type="button" title="Mapas de magnetometria e sinal analítico sobre o relevo — setor Central">Setor Central ↗</button></a><a href="cubos/geof_norte.html"><button type="button" title="Mapas de magnetometria e sinal analítico sobre o relevo — setor Norte">Setor Norte ↗</button></a><a href="cubos/geof_sul.html"><button type="button" title="Mapas de magnetometria e sinal analítico sobre o relevo — setor Sul">Setor Sul ↗</button></a></div>'
                           '<div class="grupo c-link"><label>Outras páginas</label><a href="horst_3d_taio.html"><button type="button">Horst 3D ↗</button></a></div>'),
     "regional": dict(chaves=["E"], out=OUT_REGIONAL, titulo="Horst 3D", h1="<b>Horst</b> — Taió",
